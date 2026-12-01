@@ -785,7 +785,7 @@
         return restored;
       }
 
-      function writeURL(mode, gesture) {
+      function writeURL(gesture) {
         const url = new URL(window.location.href);
         for (const [key, param] of Object.entries(urlKeys)) {
           const desired = filters[key] === defaults[key] ? null : String(filters[key]);
@@ -793,9 +793,9 @@
           if (desired === null && current.length) url.searchParams.delete(param);
           if (desired !== null && (current.length !== 1 || current[0] !== desired)) url.searchParams.set(param, desired);
         }
-        if (mode === 'replace' || !gesture) historyGesture = undefined;
+        if (!gesture) historyGesture = undefined;
         if (url.href === window.location.href) return;
-        if (mode === 'replace' || (gesture && historyGesture === gesture)) {
+        if (gesture && historyGesture === gesture) {
           window.history.replaceState(window.history.state, '', url);
         } else {
           window.history.pushState(window.history.state, '', url);
@@ -805,7 +805,7 @@
 
       const updateMap = setupExploreMap(rows, headers, location => setFilters({ location }));
 
-      function setFilters(patch, { editedControl, gesture, mode = 'push' } = {}) {
+      function setFilters(patch, { editedControl, gesture, persistURL = true } = {}) {
         filters = { ...filters, ...patch };
         for (const [key, value] of Object.entries(patch)) {
           const control = controls[key];
@@ -818,7 +818,7 @@
         copy.disabled = !valid;
         copyStatus.textContent = '';
         fallback.hidden = true;
-        if (valid) writeURL(mode, gesture);
+        if (valid && persistURL) writeURL(gesture);
       }
 
       copy.addEventListener('click', async () => {
@@ -863,7 +863,10 @@
         groupHistory(slider);
       }
 
-      const restoreURL = () => setFilters(readURL(), { mode: 'replace' });
+      function restoreURL() {
+        historyGesture = undefined;
+        setFilters(readURL(), { persistURL: false });
+      }
       window.addEventListener('popstate', restoreURL);
       element('reset').addEventListener('click', () => setFilters(defaults));
       element('filters').disabled = false;
