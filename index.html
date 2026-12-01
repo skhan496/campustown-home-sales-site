@@ -702,19 +702,24 @@
         campusChart('#explore-chart', cities, city => city.count, count => count.toLocaleString());
       }
 
-      const controlValue = control => control.type === 'number' ? control.valueAsNumber : control.value;
-
-      function setFilters(patch) {
+      function setFilters(patch, editedControl) {
         filters = { ...filters, ...patch };
-        for (const [key, control] of Object.entries(controls)) {
-          if (!Object.is(controlValue(control), filters[key])) control.value = filters[key];
+        for (const [key, value] of Object.entries(patch)) {
+          const control = controls[key];
+          if (control !== editedControl) control.value = value ?? '';
         }
         updateSlider();
         renderResults();
       }
 
       for (const [key, control] of Object.entries(controls)) {
-        control.addEventListener('input', () => setFilters({ [key]: controlValue(control) }));
+        control.addEventListener('input', () => {
+          const value = control.type === 'number'
+            ? (Number.isFinite(control.valueAsNumber) ? control.valueAsNumber : null)
+            : control.value;
+          // Keep the browser's editable text while the user clears or replaces a value.
+          setFilters({ [key]: value }, control);
+        });
       }
       for (const slider of [low, high]) {
         slider.addEventListener('input', () => {
