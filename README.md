@@ -4,7 +4,7 @@ This static site compares reported home sale prices across 18 cities and towns a
 
 ## View the site
 
-GitHub Pages publishes the repository root through `.github/workflows/pages.yml`. In repository settings, select **GitHub Actions** as the Pages source. The page uses plain HTML, CSS, and JavaScript and loads `data/college_town_home_sales.csv` in the browser. It has no package dependencies or build step.
+GitHub Pages publishes the repository root through `.github/workflows/pages.yml`. In repository settings, select **GitHub Actions** as the Pages source. The page uses plain HTML, CSS, and JavaScript and loads `data/college_town_home_sales.csv` in the browser. It has no package installation or build step. The Explore map uses a local copy of Leaflet.
 
 ## Part 2 questions
 
@@ -38,6 +38,11 @@ Explore combines location (city or campus area), closing year, exact bedroom cou
 The inclusive assignment price scope is $10,000–$5,000,000. The minimum and maximum living-area inputs and slider handles stay synchronized. The full living-area range includes sales without a positive recorded area. Narrowing the range requires a positive area within the selected bounds. Missing years or bedroom counts qualify only with their corresponding All or Any selections. Garage uses `has_garage`, with `1` for Yes and `0` for No. Missing values are Unknown, and Any covers all statuses.
 
 Explore uses the original CSV and applies every active filter together. Its controls affect only Explore.
+
+The Explore map shows 18 cities or 11 campus areas. Each marker uses the median latitude and median longitude of all original sales in its group. Select a marker or use the location dropdown to filter the same results. The selected marker stays highlighted, and **Clear location** returns to All locations. Use the zoom controls to separate nearby markers. Map boundaries come from [U.S. Atlas 3.0.1](https://github.com/topojson/us-atlas), based on U.S. Census Bureau cartographic boundaries. The local GeoJSON contains the contiguous states and Washington, D.C. Leaflet 1.9.4 and both license files are in `assets/`.
+
+Use **Copy filtered link** to share the current selections. Explore stores nondefault filters in the URL and preserves other query parameters and the page fragment. Reloading or using Back and Forward restores the filters. Malformed values fall back to defaults, and the URL keeps the last valid filters while a range is being edited. Reset removes Explore’s filter parameters.
+
 
 ## Original data
 

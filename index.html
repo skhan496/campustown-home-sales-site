@@ -6,6 +6,7 @@
   <meta name="description" content="Compare median and mean home sale prices across 18 college towns.">
   <title>Home prices in college towns</title>
   <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="assets/leaflet/leaflet.css">
   <style>
     :root { color-scheme: light; --ink:#142b3b; --muted:#617482; --line:#dce5e8; --paper:#f4f7f6; --teal:#087e83; --teal-dark:#075e65; }
     * { box-sizing:border-box; }
@@ -105,6 +106,27 @@
     .explore-stats strong { font-size:clamp(1.1rem,4vw,1.8rem); font-variant-numeric:tabular-nums; }
     .explore-stats p { grid-column:1 / -1; margin:0; }
     .explore-stats p:empty { display:none; }
+    .explore-map-panel { margin-block:1.25rem; min-width:0; }
+    .explore-map-tools { display:flex; align-items:end; flex-wrap:wrap; gap:.6rem; margin-bottom:.65rem; }
+    .explore-map-tools label { display:grid; gap:.25rem; font-weight:650; }
+    .explore-map-tools :is(button, select), .explore-link-controls button, .explore-link-controls input { min-height:44px; max-width:100%; padding:.45rem .7rem; border:1px solid #8297a4; border-radius:.45rem; background:white; color:var(--ink); font:inherit; }
+    .explore-map-tools button, .explore-link-controls button { cursor:pointer; }
+    .explore button:disabled { opacity:.6; cursor:default; }
+    .explore-map-frame {
+      --map-water:#dcecf0; --map-land:#fbfaf1; --map-border:#809591; --map-pin:#126d70;
+      --map-selected:#9b361a; --map-label-bg:#fff; --map-label-text:#162d2d; --map-pin-edge:#fff;
+      height:clamp(20rem,50vw,31rem); border:1px solid var(--map-border); border-radius:.6rem; background:var(--map-water); z-index:0;
+    }
+    .explore-state-boundary { fill:var(--map-land); fill-opacity:1; stroke:var(--map-border); stroke-width:1; }
+    .explore-map-pin { position:relative; display:grid; place-items:center; width:28px; height:28px; padding:0; border:0; background:transparent; cursor:pointer; }
+    .explore-map-pin::before { content:''; width:17px; height:17px; border:2px solid var(--map-pin-edge); border-radius:100%; background:var(--map-pin); box-shadow:0 0 0 1px var(--map-pin); }
+    .explore-map-pin[aria-pressed=true]::before { width:23px; height:23px; background:var(--map-selected); box-shadow:0 0 0 2px var(--map-selected); }
+    .explore-map-pin span { display:none; position:absolute; bottom:100%; left:50%; translate:-50% 0; width:max-content; max-width:12rem; padding:.3rem .55rem; border:1px solid var(--map-border); border-radius:.3rem; background:var(--map-label-bg); color:var(--map-label-text); font:650 .82rem/1.2 system-ui; pointer-events:none; }
+    .explore-map-pin:is(:hover,:focus,[aria-pressed=true]) span { display:block; }
+    .explore-map-marker:has(button:is(:hover,:focus)) { z-index:10000 !important; }
+    .explore-map-panel .notes { margin-block:.55rem; }
+    .explore-link-controls { display:flex; align-items:center; flex-wrap:wrap; gap:.55rem; margin-block:.8rem; }
+    .explore-link-controls input { width:min(100%,30rem); }
   </style>
 </head>
 <body>
@@ -115,7 +137,7 @@
   </header>
   <main>
     <div class="summary" id="summary" aria-live="polite">Loading verified sale records…</div>
-    <section class="panel explore" aria-labelledby="explore-title">
+    <section class="panel explore" id="explore" aria-labelledby="explore-title">
       <div class="explore-heading">
         <div>
           <h2 id="explore-title">Explore home sales</h2>
@@ -154,6 +176,23 @@
         <div><span>Median sale price</span><strong id="explore-median">—</strong></div>
         <div><span>Qualifying sales</span><strong id="explore-count">—</strong></div>
         <p id="explore-message">Loading sale records…</p>
+      </div>
+      <div class="explore-map-panel">
+        <h3 id="explore-map-title">Map of college-town sales</h3>
+        <div class="explore-map-tools">
+          <label>Map markers<select id="explore-map-view"><option value="city">Cities</option><option value="campus">Campus areas</option></select></label>
+          <button type="button" id="explore-map-clear" disabled>Clear location</button>
+          <button type="button" id="explore-map-overview">Zoom to all markers</button>
+        </div>
+        <p class="notes" id="explore-map-help">Select a marker to filter Explore. Hover or focus a marker to see its name. Zoom in to separate nearby locations.</p>
+        <div class="explore-map-frame" id="explore-map" role="region" aria-labelledby="explore-map-title" aria-describedby="explore-map-help"></div>
+        <p class="notes" id="explore-map-selection" role="status">All locations</p>
+        <p id="explore-map-boundaries" class="notes"></p>
+      </div>
+      <div class="explore-link-controls">
+        <button type="button" id="explore-copy" disabled>Copy filtered link</button>
+        <span id="explore-copy-status" role="status"></span>
+        <input id="explore-copy-fallback" type="text" aria-label="Filtered link" readonly hidden>
       </div>
       <h3>Qualifying sales by city</h3>
       <div class="chart campus-chart interactive-chart" id="explore-chart" role="group" aria-label="Qualifying sale counts by city"></div>
@@ -259,6 +298,8 @@
     <p class="notes">Means are displayed to the nearest cent and percentages to six decimal places. Comparisons and ranks use unrounded values. Sale prices are reported by the collection source and have not been independently verified against county records.</p>
   </main>
   <footer><p>Source: College-town home sales dataset, version 1.0 (2026). University of Illinois-Deloitte Foundation Center for Business Emerging Technologies. Data collected March 2026.</p></footer>
+  <script src="assets/leaflet/leaflet.js"></script>
+  <script src="assets/explore-map.js"></script>
   <script>
     const minPrice = 10000;
     const maxPrice = 5000000;
@@ -680,9 +721,12 @@
         track.classList.toggle('low-on-top', filters.areaMin === areaBounds.max);
       }
 
+      function priceIsValid() {
+        return Number.isFinite(filters.priceMin) && Number.isFinite(filters.priceMax) && filters.priceMin <= filters.priceMax;
+      }
+
       function renderResults() {
-        const priceValid = Number.isFinite(filters.priceMin) && Number.isFinite(filters.priceMax)
-          && filters.priceMin <= filters.priceMax;
+        const priceValid = priceIsValid();
         const areaValid = areaIsValid();
         const matched = priceValid && areaValid ? sales.filter(sale => exploreMatches(sale, filters, areaBounds)) : [];
         element('median').textContent = matched.length ? dollars(medianOf(matched.map(sale => sale.price))) : '—';
@@ -702,24 +746,111 @@
         campusChart('#explore-chart', cities, city => city.count, count => count.toLocaleString());
       }
 
-      function setFilters(patch, editedControl) {
+      const urlKeys = {
+        location: 'exploreLocation', year: 'exploreYear', beds: 'exploreBeds', garage: 'exploreGarage',
+        priceMin: 'explorePriceMin', priceMax: 'explorePriceMax', areaMin: 'exploreAreaMin', areaMax: 'exploreAreaMax'
+      };
+      const copy = element('copy');
+      const copyStatus = element('copy-status');
+      const fallback = element('copy-fallback');
+      const selectValues = Object.fromEntries(Object.entries(controls)
+        .filter(([, control]) => control.tagName === 'SELECT')
+        .map(([key, control]) => [key, new Set([...control.options].map(option => option.value))]));
+      let historyGesture;
+
+      function readURL() {
+        const params = new URL(window.location.href).searchParams;
+        const restored = { ...defaults };
+        for (const [key, param] of Object.entries(urlKeys)) {
+          const raw = params.get(param);
+          if (raw === null) continue;
+          if (selectValues[key]) {
+            if (selectValues[key].has(raw)) restored[key] = raw;
+            continue;
+          }
+          if (!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i.test(raw)) continue;
+          const value = Number(raw);
+          if (!Number.isFinite(value)) continue;
+          if (key.startsWith('area') && (!Number.isInteger(value) || value < areaBounds.min || value > areaBounds.max)) continue;
+          restored[key] = value;
+        }
+        if (restored.priceMin > restored.priceMax) {
+          restored.priceMin = defaults.priceMin;
+          restored.priceMax = defaults.priceMax;
+        }
+        if (restored.areaMin > restored.areaMax) {
+          restored.areaMin = defaults.areaMin;
+          restored.areaMax = defaults.areaMax;
+        }
+        return restored;
+      }
+
+      function writeURL(mode, gesture) {
+        const url = new URL(window.location.href);
+        for (const [key, param] of Object.entries(urlKeys)) {
+          const desired = filters[key] === defaults[key] ? null : String(filters[key]);
+          const current = url.searchParams.getAll(param);
+          if (desired === null && current.length) url.searchParams.delete(param);
+          if (desired !== null && (current.length !== 1 || current[0] !== desired)) url.searchParams.set(param, desired);
+        }
+        if (mode === 'replace' || !gesture) historyGesture = undefined;
+        if (url.href === window.location.href) return;
+        if (mode === 'replace' || (gesture && historyGesture === gesture)) {
+          window.history.replaceState(window.history.state, '', url);
+        } else {
+          window.history.pushState(window.history.state, '', url);
+          historyGesture = gesture;
+        }
+      }
+
+      const updateMap = setupExploreMap(rows, headers, location => setFilters({ location }));
+
+      function setFilters(patch, { editedControl, gesture, mode = 'push' } = {}) {
         filters = { ...filters, ...patch };
         for (const [key, value] of Object.entries(patch)) {
           const control = controls[key];
           if (control !== editedControl) control.value = value ?? '';
         }
         updateSlider();
+        updateMap(filters.location);
         renderResults();
+        const valid = areaIsValid() && priceIsValid();
+        copy.disabled = !valid;
+        copyStatus.textContent = '';
+        fallback.hidden = true;
+        if (valid) writeURL(mode, gesture);
+      }
+
+      copy.addEventListener('click', async () => {
+        const url = window.location.href;
+        try {
+          await navigator.clipboard.writeText(url);
+          copyStatus.textContent = 'Filtered link copied.';
+        } catch {
+          fallback.value = url;
+          fallback.hidden = false;
+          fallback.focus();
+          fallback.select();
+          copyStatus.textContent = 'Copy the selected link.';
+        }
+      });
+
+      function endGesture(event) {
+        if (historyGesture === event.currentTarget) historyGesture = undefined;
+      }
+
+      function groupHistory(control) {
+        control.addEventListener('change', endGesture);
+        control.addEventListener('blur', endGesture);
       }
 
       for (const [key, control] of Object.entries(controls)) {
+        const numeric = control.type === 'number';
         control.addEventListener('input', () => {
-          const value = control.type === 'number'
-            ? (Number.isFinite(control.valueAsNumber) ? control.valueAsNumber : null)
-            : control.value;
-          // Keep the browser's editable text while the user clears or replaces a value.
-          setFilters({ [key]: value }, control);
+          const value = numeric ? (Number.isFinite(control.valueAsNumber) ? control.valueAsNumber : null) : control.value;
+          setFilters({ [key]: value }, { editedControl: control, gesture: numeric ? control : undefined });
         });
+        if (numeric) groupHistory(control);
       }
       for (const slider of [low, high]) {
         slider.addEventListener('input', () => {
@@ -727,15 +858,17 @@
           const maximum = high.valueAsNumber;
           const areaMin = slider === low ? Math.min(minimum, maximum) : minimum;
           const areaMax = slider === high ? Math.max(minimum, maximum) : maximum;
-          setFilters({ areaMin, areaMax });
+          setFilters({ areaMin, areaMax }, { gesture: slider });
         });
+        groupHistory(slider);
       }
 
-      const resetFilters = () => setFilters(defaults);
-      element('reset').addEventListener('click', resetFilters);
+      const restoreURL = () => setFilters(readURL(), { mode: 'replace' });
+      window.addEventListener('popstate', restoreURL);
+      element('reset').addEventListener('click', () => setFilters(defaults));
       element('filters').disabled = false;
       element('reset').disabled = false;
-      resetFilters();
+      restoreURL();
     }
 
     async function render() {
