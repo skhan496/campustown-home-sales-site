@@ -1,36 +1,27 @@
 # Home prices in college towns
 
-This static site compares median home sale prices across 18 college towns using the College-town home sales dataset. A bar chart and table show each city's median and the number of eligible sales behind it.
+This static site compares reported home sale prices across 18 cities and towns in the College-town home sales dataset. It groups sales by city and state and keeps every listing, including sales that share an address.
 
 ## View the site
 
-GitHub Pages publishes the repository root directly through `.github/workflows/pages.yml`. Enable Pages with **GitHub Actions** as the source in repository settings. Once published, the site reads `data/college_town_home_sales.csv` using a relative path.
+GitHub Pages publishes the repository root through `.github/workflows/pages.yml`. In repository settings, select **GitHub Actions** as the Pages source. The page uses plain HTML, CSS, and JavaScript and loads `data/college_town_home_sales.csv` in the browser. It has no package dependencies or build step.
 
-## How to read the figures
+## Part 2 questions
 
-The site includes completed sales with `sale_price` of at least $1,000, as required by the dataset documentation. It groups by the recorded city and state, calculates the median sale price for each group, and rounds displayed dollar amounts to whole dollars. The table also reports eligible sale counts. Cities are sorted by median price, highest first.
+- **Q1** shows the median sale price and eligible sale count for each city in a horizontal bar chart and table. It includes prices from $10,000 through $5,000,000, inclusive.
+- **Q2** compares each city's mean and median using every sale, including extreme reported prices. A grouped bar chart shows the two prices. The table also gives the percentage gap, calculated as (mean − median) ÷ median × 100.
+- **Q3** uses a slope chart and table to compare city ranks by mean sale price for all sales and for sales within the same inclusive price range as Q1. The highest mean ranks first. Equal means share a rank, and the next rank skips the occupied positions.
 
-The median is the center value after sorting prices (the mean of the two center values when a group has an even number of sales). The source notes that prices are reported by the collection source and are not independently verified against county records. Values above the $1,000 minimum may still be implausible. See `docs/data_description_sheet.md` for dataset details and caveats.
+The answers always use the full applicable dataset. Medians retain half-dollar values where applicable. Means are displayed to the nearest cent and percentage gaps to six decimal places. Comparisons and ranks use unrounded values.
 
-## Data and tools
+The separate home-size scatter plot shows finished living area against sale price, one dot per sale. It uses the same inclusive price range as Q1 and excludes sales with missing or nonpositive finished living area.
 
-The source CSV contains 35,442 sales and 34 fields. The site uses only city, state, and sale price. It is built with plain HTML, CSS, and JavaScript; there are no package dependencies or build step. The page reads the CSV in the browser, so the published root must include the `data/` directory.
+## Original data
 
-The dataset is also provided as Excel, SQLite, DuckDB, and Parquet files for independent review. In SQLite and DuckDB, the table is named `home_sales`. Do not edit any of the five source dataset files. Read `docs/data_description_sheet.md` before extending the analysis; keep ZIP codes, county FIPS codes, and parcel numbers as text.
+The source CSV contains 35,442 completed sales and 34 fields. The same dataset is supplied as Excel, SQLite, DuckDB, and Parquet. The table in SQLite and DuckDB is `home_sales`. Keep all five source files unchanged. Read [the data description sheet](docs/data_description_sheet.md) before extending the analysis. Use `listing_id` as the row key, `university` for campus area, and keep ZIP codes, county FIPS codes, and parcel numbers as text.
+
+Prices come from public listing records and have not been independently verified against county records.
 
 ## Citation
 
 College-town home sales dataset, version 1.0 (2026). University of Illinois-Deloitte Foundation Center for Business Emerging Technologies. Data collected March 2026.
-
-## Home size and sale price
-
-The scatter plot titled “Do bigger homes sell for more?” uses `living_area_sqft` on the horizontal axis and `sale_price` on the vertical axis, with one dot per included sale. It excludes missing or nonpositive living area, prices below $1,000, and prices above $5,000,000. The data description identifies zero square-foot living areas as invalid, prices below $1,000 as implausible, and sales above $5 million as extreme. The upper limit keeps these documented extremes from compressing the rest of the chart. The plotted sale count is shown with the chart.
-## Visualization Choices
-
-I chose to explore two questions using the college-town home sales dataset:
-
-1. **How do median home sale prices compare across college towns?** I used a bar chart to compare typical sale prices across the 18 cities and towns.
-
-2. **Do bigger homes sell for more?** I used a scatter plot to explore the relationship between living area (square feet) and sale price.
-
-I selected these visualizations because I wanted to compare housing affordability across college towns and explore how property size relates to the sale price.
