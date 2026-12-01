@@ -268,10 +268,11 @@
       ]);
     }
 
-    function compareRatios(a, b) {
-      const left = BigInt(a.numerator) * BigInt(b.denominator);
-      const right = BigInt(b.numerator) * BigInt(a.denominator);
-      return Number(left < right) - Number(left > right);
+    function compareRatiosDescending(a, b) {
+      // A negative result puts the larger ratio first, without rounding either ratio.
+      const difference = BigInt(b.numerator) * BigInt(a.denominator)
+        - BigInt(a.numerator) * BigInt(b.denominator);
+      return Number(difference > 0n) - Number(difference < 0n);
     }
 
     function campusChart(id, ordered, value, label, diverging = false) {
@@ -291,10 +292,13 @@
         const prior = medianOf(campus.prices2024);
         const current = medianOf(campus.prices2025);
         return { name: campus.name, prior, current, numerator: 2 * (current - prior), denominator: 2 * prior };
-      }).sort(compareRatios);
+      }).sort(compareRatiosDescending);
       const ratio = campus => campus.numerator / campus.denominator;
       const signedPercent = value => value > 0 ? `+${percent(value)}` : percent(value);
-      const largest = changes.filter(campus => compareRatios(campus, changes[0]) === 0 && campus.numerator > 0);
+      const largestChange = changes[0];
+      const largest = changes.filter(campus =>
+        campus.numerator > 0 && compareRatiosDescending(campus, largestChange) === 0
+      );
       const declines = changes.filter(campus => campus.numerator < 0);
       const formatList = new Intl.ListFormat('en-US');
       const changeLabels = list => formatList.format(list.map(campus =>
@@ -320,11 +324,11 @@
       // Both parts of each ratio are in cents, for exact comparison before formatting.
       const taxes = campuses.map(campus => ({
         name: campus.name, count: campus.taxCount, numerator: campus.taxCents, denominator: campus.taxSaleCents
-      })).sort(compareRatios);
+      })).sort(compareRatiosDescending);
       const highest = taxes[0];
       const lowest = taxes.at(-1);
       document.querySelector('#q6-answer').textContent =
-        `The highest tax burden was ${percent(ratio(highest))} at ${namesAt(taxes, campus => compareRatios(campus, highest) === 0)}. The lowest was ${percent(ratio(lowest))} at ${namesAt(taxes, campus => compareRatios(campus, lowest) === 0)}.`;
+        `The highest tax burden was ${percent(ratio(highest))} at ${namesAt(taxes, campus => compareRatiosDescending(campus, highest) === 0)}. The lowest was ${percent(ratio(lowest))} at ${namesAt(taxes, campus => compareRatiosDescending(campus, lowest) === 0)}.`;
       campusChart('#q6-chart', taxes, ratio, percent);
       showRows('#q6-table', taxes, campus => [
         campus.count.toLocaleString(), money.format(campus.numerator / 100),
