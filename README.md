@@ -1,6 +1,6 @@
 # Home prices in college towns
 
-This static site compares reported home sale prices across 18 cities and towns in the College-town home sales dataset. It groups sales by city and state and keeps every listing, including sales that share an address.
+This static site compares reported home sale prices across 18 cities and towns and 11 campus areas in the College-town home sales dataset. The city questions group by city and state. The campus questions group by the recorded university. All questions keep distinct listings that share an address.
 
 ## View the site
 
@@ -12,7 +12,13 @@ GitHub Pages publishes the repository root through `.github/workflows/pages.yml`
 - **Q2** compares each city's mean and median using every sale, including extreme reported prices. A grouped bar chart shows the two prices. The table also gives the percentage gap, calculated as (mean − median) ÷ median × 100.
 - **Q3** uses a slope chart and table to compare city ranks by mean sale price for all sales and for sales within the same inclusive price range as Q1. The highest mean ranks first. Equal means share a rank, and the next rank skips the occupied positions.
 
-The answers always use the full applicable dataset. Medians retain half-dollar values where applicable. Means are displayed to the nearest cent and percentage gaps to six decimal places. Comparisons and ranks use unrounded values.
+- **Q4** compares 2024 and 2025 median sale prices by campus area, using the year in `sale_date`. The chart shows percentage change relative to the 2024 median.
+- **Q5** shows median calendar days between `list_date` and `contract_date` by campus area. Both dates are required, and same-day contracts count as zero.
+- **Q6** shows total reported annual tax divided by total sale price by campus area, using the same rows for both totals. Tax must be positive and strictly below 10% of the corresponding sale price.
+
+Q4–Q6 all use the inclusive $10,000–$5,000,000 sale price range. The Q4–Q6 tables cover all 11 campus areas. Extreme results include every campus area tied at the unrounded value.
+
+The answers always use the full applicable dataset. Medians retain half-dollar values where applicable. Means are displayed to the nearest cent and percentages to six decimal places. Comparisons and ranks use unrounded values.
 
 The separate home-size scatter plot shows finished living area against sale price, one dot per sale. It uses the same inclusive price range as Q1 and excludes sales with missing or nonpositive finished living area.
 
