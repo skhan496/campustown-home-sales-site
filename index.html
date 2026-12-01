@@ -169,7 +169,7 @@
     </section>
     <section class="panel" aria-labelledby="q10-title">
       <h2 id="q10-title">Q10. How close to campus are homes within a budget?</h2>
-      <p class="intro">Choose a campus, maximum price, and minimum bedroom count. Eligible sale prices are $10,000–$5,000,000, inclusive. Chart bars count recorded distances in one-mile intervals.</p>
+      <p class="intro">Choose a campus, maximum price, and minimum bedroom count. Eligible sale prices are $10,000–$5,000,000, inclusive. Chart bars count recorded distances in equal-width intervals.</p>
       <div class="question-controls" id="q10-controls"><label>Campus area<select id="q10-campus"></select></label><label>Maximum budget ($)<input id="q10-budget" type="number" step="any" value="400000"></label><label>Minimum bedrooms<select id="q10-beds"></select></label></div>
       <p class="answer" id="q10-answer" role="status"></p>
       <div id="q10-median"></div>
@@ -431,11 +431,19 @@
         const minimum = populated[0]?.median;
         const leaders = populated.filter(result => result.median === minimum);
         setAnswer(question, leaders.length ? answer(names.format(leaders.map(result => result.name)), format(minimum)) : emptyMessage);
-        campusChart(`#q${question}-chart`, ordered, result => result.median ?? 0, format);
-        // A city with no qualifying records has no median, including on the chart.
-        byId(`q${question}-chart`).querySelectorAll('.value').forEach((label, index) => {
-          if (!ordered[index].count) label.textContent = '—';
-        });
+        const chart = byId(`q${question}-chart`);
+        if (question === 8 && !populated.length) {
+          const message = document.createElement('p');
+          message.className = 'notes';
+          message.textContent = 'No city medians to plot for the entered price range.';
+          chart.replaceChildren(message);
+        } else {
+          campusChart(`#q${question}-chart`, ordered, result => result.median ?? 0, format);
+          // A city with no qualifying records has no median, including on the chart.
+          chart.querySelectorAll('.value').forEach((label, index) => {
+            if (!ordered[index].count) label.textContent = '—';
+          });
+        }
         showRows(`#q${question}-table`, ordered, result => [
           result.count.toLocaleString(), result.count ? format(result.median) : '—'
         ]);
@@ -504,11 +512,17 @@
         const coverage = recorded.length === matching.length ? ''
           : ` ${recorded.length.toLocaleString()} of those sales have a recorded distance.`;
         setAnswer(10, `${count} matching ${matching.length === 1 ? 'sale' : 'sales'} at ${campus}. The median straight-line distance is ${distance.format(median)} ${median === 1 ? 'mile' : 'miles'}.${coverage}`);
-        const bins = Array(Math.floor(recorded.at(-1)) + 1).fill(0);
-        for (const miles of recorded) bins[Math.floor(miles)]++;
-        marker.innerHTML = `<p class="notes">Median distance on a 0–${bins.length} mile scale</p>
-          <div class="track distance-track" aria-hidden="true"><span style="left:${median / bins.length * 100}%"></span></div>`;
-        campusChart('#q10-chart', bins.map((count, mile) => ({ name: `${mile} to under ${mile + 1} mi`, count })),
+        // Keep one-mile intervals for the original data and widen them for larger distances.
+        const maximum = recorded.at(-1);
+        const binWidth = Math.floor(maximum / 16) + 1;
+        const bins = Array(Math.floor(maximum / binWidth) + 1).fill(0);
+        for (const miles of recorded) bins[Math.floor(miles / binWidth)]++;
+        const scaleEnd = bins.length * binWidth;
+        marker.innerHTML = `<p class="notes">Median distance on a 0–${distance.format(scaleEnd)} mile scale</p>
+          <div class="track distance-track" aria-hidden="true"><span style="left:${median / scaleEnd * 100}%"></span></div>`;
+        campusChart('#q10-chart', bins.map((count, index) => ({
+          name: `${distance.format(index * binWidth)} to under ${distance.format((index + 1) * binWidth)} mi`, count
+        })),
           bin => bin.count, count => count.toLocaleString());
       }
 
