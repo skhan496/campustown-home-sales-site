@@ -74,6 +74,37 @@
     .interactive-chart .value { min-width:0; }
     .distance-track { position:relative; }
     .distance-track span { position:absolute; width:3px; height:100%; background:var(--teal-dark); transform:translateX(-50%); }
+    .visually-hidden { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+    .explore { padding:0; overflow:hidden; border-color:#a8c9c6; background:#f5fbfa; }
+    .explore > :not(.explore-heading) { margin-inline:clamp(1rem,3vw,2rem); }
+    .explore-heading { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:1rem; padding:clamp(1rem,3vw,2rem); background:#0e4d4f; color:white; }
+    .explore-heading h2 { font-size:clamp(1.55rem,4vw,2.2rem); }
+    .explore-heading p { margin:0; color:#e0f2f0; }
+    .explore-heading button { min-height:44px; padding:.55rem .9rem; color:white; background:transparent; border:1px solid #c0dedb; border-radius:.5rem; font:inherit; font-weight:700; cursor:pointer; }
+    .explore-heading button:hover { background:#236264; }
+    .explore :focus-visible { outline:3px solid #197478; outline-offset:3px; }
+    .explore-heading button:focus-visible { outline-color:white; }
+    .explore-filters, .explore-area { min-inline-size:0; border:0; padding:0; }
+    .explore-controls { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,12rem),1fr)); }
+    .explore-controls label { max-width:none; }
+    .explore-area legend { font-weight:750; padding:0; }
+    .explore-area .explore-controls { margin:.45rem 0; }
+    .explore-range { position:relative; height:44px; isolation:isolate; }
+    .explore-range-track { position:absolute; top:50%; inset-inline:14px; height:6px; translate:0 -50%; border-radius:3px; background:linear-gradient(to right,#c9dbd9 0% calc(var(--range-low,0) * 100%),#167675 calc(var(--range-low,0) * 100%) calc(var(--range-high,1) * 100%),#c9dbd9 calc(var(--range-high,1) * 100%) 100%); }
+    .explore-range input { position:absolute; inset:0; width:100%; height:44px; margin:0; appearance:none; background:transparent; pointer-events:none; }
+    .explore-range.low-on-top input:first-of-type { z-index:1; }
+    .explore-range input:focus-visible { outline:none; }
+    .explore-range input::-webkit-slider-thumb { appearance:none; width:28px; height:28px; border:2px solid #116466; border-radius:50%; background:white; pointer-events:auto; cursor:grab; touch-action:pan-y; }
+    .explore-range input::-moz-range-thumb { box-sizing:border-box; width:28px; height:28px; border:2px solid #116466; border-radius:50%; background:white; pointer-events:auto; cursor:grab; touch-action:pan-y; }
+    .explore-range input:focus-visible::-webkit-slider-thumb { outline:3px solid #197478; outline-offset:2px; }
+    .explore-range input:focus-visible::-moz-range-thumb { outline:3px solid #197478; outline-offset:2px; }
+    .explore-stats { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.65rem; }
+    .explore-stats div { padding:.75rem; background:white; border:1px solid #b7d4d0; border-radius:.55rem; }
+    .explore-stats span, .explore-stats strong { display:block; }
+    .explore-stats span { font-size:.88rem; color:var(--muted); }
+    .explore-stats strong { font-size:clamp(1.1rem,4vw,1.8rem); font-variant-numeric:tabular-nums; }
+    .explore-stats p { grid-column:1 / -1; margin:0; }
+    .explore-stats p:empty { display:none; }
   </style>
 </head>
 <body>
@@ -84,6 +115,49 @@
   </header>
   <main>
     <div class="summary" id="summary" aria-live="polite">Loading verified sale records…</div>
+    <section class="panel explore" aria-labelledby="explore-title">
+      <div class="explore-heading">
+        <div>
+          <h2 id="explore-title">Explore home sales</h2>
+          <p>Filter the sales to compare prices and see where matching homes sold.</p>
+        </div>
+        <button type="button" id="explore-reset" disabled>Reset filters</button>
+      </div>
+      <fieldset id="explore-filters" class="explore-filters" disabled>
+        <legend class="visually-hidden">Explore filters</legend>
+        <div class="question-controls explore-controls">
+          <label>Location<select id="explore-location"><option value="">All locations</option></select></label>
+          <label>Closing year<select id="explore-year"><option value="">All years</option></select></label>
+          <label>Bedrooms<select id="explore-beds"><option value="">Any bedroom count</option></select></label>
+          <label>Garage<select id="explore-garage">
+            <option value="">Any</option><option value="yes">Yes</option><option value="no">No</option><option value="unknown">Unknown</option>
+          </select></label>
+          <label>Minimum sale price ($)<input id="explore-price-min" type="number" step="any" value="10000"></label>
+          <label>Maximum sale price ($)<input id="explore-price-max" type="number" step="any" value="5000000"></label>
+        </div>
+        <fieldset class="explore-area" aria-describedby="explore-area-help">
+          <legend>Finished living area (sq ft)</legend>
+          <div class="question-controls explore-controls">
+            <label>Minimum area<input id="explore-area-min" type="number" step="1"></label>
+            <label>Maximum area<input id="explore-area-max" type="number" step="1"></label>
+          </div>
+          <div class="explore-range">
+            <div class="explore-range-track" aria-hidden="true"></div>
+            <input id="explore-area-low" type="range" aria-label="Minimum finished living area in square feet">
+            <input id="explore-area-high" type="range" aria-label="Maximum finished living area in square feet">
+          </div>
+          <p class="notes" id="explore-area-help">Sales with missing or nonpositive area count at the full range. Narrowing the range requires a positive recorded area.</p>
+        </fieldset>
+      </fieldset>
+      <p class="notes">All price ranges are inclusive and limited to $10,000–$5,000,000. Missing year or bedroom values count only when that filter is set to All or Any. Garage Unknown means the garage status was unreported.</p>
+      <div class="explore-stats" role="status" aria-atomic="true">
+        <div><span>Median sale price</span><strong id="explore-median">—</strong></div>
+        <div><span>Qualifying sales</span><strong id="explore-count">—</strong></div>
+        <p id="explore-message">Loading sale records…</p>
+      </div>
+      <h3>Qualifying sales by city</h3>
+      <div class="chart campus-chart interactive-chart" id="explore-chart" role="group" aria-label="Qualifying sale counts by city"></div>
+    </section>
     <section class="panel" aria-labelledby="q1-title">
       <h2 id="q1-title">Q1. Which city has the highest median sale price?</h2>
       <p class="intro">Includes sales from $10,000 through $5,000,000, inclusive. City results combine the city name and state.</p>
@@ -532,6 +606,133 @@
       }
     }
 
+    function exploreMatches(sale, filters, areaBounds) {
+      const fullArea = filters.areaMin === areaBounds.min && filters.areaMax === areaBounds.max;
+      return (!filters.location || filters.location === `city:${sale.name}` || filters.location === `campus:${sale.campus}`)
+        && (!filters.year || filters.year === sale.year)
+        && (!filters.beds || filters.beds === sale.beds)
+        && (!filters.garage || filters.garage === sale.garage)
+        && sale.price >= filters.priceMin && sale.price <= filters.priceMax
+        && (fullArea || (sale.area > 0 && sale.area >= filters.areaMin && sale.area <= filters.areaMax));
+    }
+
+    function setupExplore(rows, headers) {
+      const indexes = ['city', 'state', 'university', 'sale_date', 'beds', 'sale_price', 'living_area_sqft', 'has_garage']
+        .map(field => headers.indexOf(field));
+      if (indexes.includes(-1)) throw new Error('The dataset is missing a field for Explore.');
+
+      const sales = [];
+      for (const row of rows) {
+        const [city, state, campus, date, beds, rawPrice, rawArea, garage] = indexes.map(index => row[index]);
+        const price = Number(rawPrice);
+        if (!validPrice(price)) continue;
+        sales.push({
+          name: `${city}, ${state}`, campus, price,
+          year: date ? date.slice(0, 4) : '', beds: beds.trim(), area: rawArea ? Number(rawArea) : NaN,
+          garage: garage === '1' ? 'yes' : garage === '0' ? 'no' : 'unknown'
+        });
+      }
+      const areas = sales.map(sale => sale.area).filter(area => Number.isFinite(area) && area > 0);
+      const areaBounds = { min: Math.min(...areas), max: Math.max(...areas) };
+      const defaults = Object.freeze({
+        location: '', year: '', beds: '', garage: '', priceMin: minPrice, priceMax: maxPrice,
+        areaMin: areaBounds.min, areaMax: areaBounds.max
+      });
+      let filters = { ...defaults };
+
+      const element = id => document.getElementById(`explore-${id}`);
+      const controls = {
+        location: element('location'), year: element('year'), beds: element('beds'), garage: element('garage'),
+        priceMin: element('price-min'), priceMax: element('price-max'),
+        areaMin: element('area-min'), areaMax: element('area-max')
+      };
+      const low = element('area-low');
+      const high = element('area-high');
+      const track = low.parentElement;
+      const valuesFor = field => [...new Set(sales.map(sale => sale[field]).filter(Boolean))];
+      const byName = (a, b) => a.localeCompare(b);
+      for (const [field, label, prefix] of [['campus', 'Campus areas', 'campus'], ['name', 'Cities', 'city']]) {
+        const group = document.createElement('optgroup');
+        group.label = label;
+        group.append(...valuesFor(field).sort(byName).map(value => new Option(value, `${prefix}:${value}`)));
+        controls.location.append(group);
+      }
+      controls.year.append(...valuesFor('year').sort().reverse().map(value => new Option(value, value)));
+      controls.beds.append(...valuesFor('beds').sort((a, b) => a - b).map(value => new Option(value, value)));
+      for (const control of [controls.areaMin, controls.areaMax, low, high]) {
+        control.min = areaBounds.min;
+        control.max = areaBounds.max;
+      }
+
+      function areaIsValid() {
+        return Number.isInteger(filters.areaMin) && Number.isInteger(filters.areaMax)
+          && filters.areaMin >= areaBounds.min && filters.areaMax <= areaBounds.max
+          && filters.areaMin <= filters.areaMax;
+      }
+
+      function updateSlider() {
+        if (!areaIsValid()) return;
+        low.value = filters.areaMin;
+        high.value = filters.areaMax;
+        const span = areaBounds.max - areaBounds.min || 1;
+        track.style.setProperty('--range-low', (filters.areaMin - areaBounds.min) / span);
+        track.style.setProperty('--range-high', (filters.areaMax - areaBounds.min) / span);
+        track.classList.toggle('low-on-top', filters.areaMin === areaBounds.max);
+      }
+
+      function renderResults() {
+        const priceValid = Number.isFinite(filters.priceMin) && Number.isFinite(filters.priceMax)
+          && filters.priceMin <= filters.priceMax;
+        const areaValid = areaIsValid();
+        const matched = priceValid && areaValid ? sales.filter(sale => exploreMatches(sale, filters, areaBounds)) : [];
+        element('median').textContent = matched.length ? dollars(medianOf(matched.map(sale => sale.price))) : '—';
+        element('count').textContent = matched.length.toLocaleString();
+        if (!priceValid || !areaValid || !matched.length) {
+          element('message').textContent = !priceValid ? 'Enter both prices with the minimum at or below the maximum.'
+            : !areaValid ? `Enter whole square feet from ${areaBounds.min.toLocaleString()} to ${areaBounds.max.toLocaleString()}, with the minimum at or below the maximum.`
+            : 'No sales match these filters. Try widening a range or resetting the filters.';
+          element('chart').replaceChildren();
+          return;
+        }
+        element('message').textContent = '';
+        const counts = new Map();
+        for (const sale of matched) counts.set(sale.name, (counts.get(sale.name) ?? 0) + 1);
+        const cities = [...counts].map(([name, count]) => ({ name, count }))
+          .sort((a, b) => b.count - a.count || byName(a.name, b.name));
+        campusChart('#explore-chart', cities, city => city.count, count => count.toLocaleString());
+      }
+
+      const controlValue = control => control.type === 'number' ? control.valueAsNumber : control.value;
+
+      function setFilters(patch) {
+        filters = { ...filters, ...patch };
+        for (const [key, control] of Object.entries(controls)) {
+          if (!Object.is(controlValue(control), filters[key])) control.value = filters[key];
+        }
+        updateSlider();
+        renderResults();
+      }
+
+      for (const [key, control] of Object.entries(controls)) {
+        control.addEventListener('input', () => setFilters({ [key]: controlValue(control) }));
+      }
+      for (const slider of [low, high]) {
+        slider.addEventListener('input', () => {
+          const minimum = low.valueAsNumber;
+          const maximum = high.valueAsNumber;
+          const areaMin = slider === low ? Math.min(minimum, maximum) : minimum;
+          const areaMax = slider === high ? Math.max(minimum, maximum) : maximum;
+          setFilters({ areaMin, areaMax });
+        });
+      }
+
+      const resetFilters = () => setFilters(defaults);
+      element('reset').addEventListener('click', resetFilters);
+      element('filters').disabled = false;
+      element('reset').disabled = false;
+      resetFilters();
+    }
+
     async function render() {
       const response = await fetch('data/college_town_home_sales.csv');
       if (!response.ok) throw new Error(`Dataset request failed (${response.status})`);
@@ -595,6 +796,7 @@
       document.querySelector('#scatter-count').textContent = `${points.length.toLocaleString()} sales shown`;
       drawScatter(scatterPoints);
       setupInteractiveQuestions(rows, headers);
+      setupExplore(rows, headers);
     }
     function drawScatter(points) {
       const canvas=document.querySelector('#scatter'), rect=canvas.getBoundingClientRect(), dpr=window.devicePixelRatio||1;

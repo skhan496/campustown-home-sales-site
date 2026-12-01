@@ -31,6 +31,14 @@ Q7, Q8, and Q10 apply the inclusive $10,000–$5,000,000 assignment bounds along
 
 The separate home-size scatter plot shows finished living area against sale price, one dot per sale. It uses the same inclusive price range as Q1 and excludes sales with missing or nonpositive finished living area.
 
+## Explore home sales
+
+Explore combines location (city or campus area), closing year, exact bedroom count, sale price, finished living area, and garage status. It updates the median sale price, qualifying sale count, and chart of sales by city as filters change. Reset filters restores the full eligible price scope and the default settings for every control.
+
+The inclusive assignment price scope is $10,000–$5,000,000. The minimum and maximum living-area inputs and slider handles stay synchronized. The full living-area range includes sales without a positive recorded area. Narrowing the range requires a positive area within the selected bounds. Missing years or bedroom counts qualify only with their corresponding All or Any selections. Garage uses `has_garage`, with `1` for Yes and `0` for No. Missing values are Unknown, and Any covers all statuses.
+
+Explore uses the original CSV and applies every active filter together. Its controls affect only Explore.
+
 ## Original data
 
 The source CSV contains 35,442 completed sales and 34 fields. The same dataset is supplied as Excel, SQLite, DuckDB, and Parquet. The table in SQLite and DuckDB is `home_sales`. Keep all five source files unchanged. Read [the data description sheet](docs/data_description_sheet.md) before extending the analysis. Use `listing_id` as the row key, `university` for campus area, and keep ZIP codes, county FIPS codes, and parcel numbers as text.
