@@ -21,6 +21,13 @@
     h2 { margin:0 0 .35rem; font-size:1.45rem; letter-spacing:-.02em; }
     .intro { color:var(--muted); margin:.2rem 0 1.5rem; }
     .chart { display:grid; gap:.7rem; margin:1.25rem 0; }
+    .campus-chart .bar-row { grid-template-columns:minmax(0, 1fr) minmax(48px, 1.5fr) auto; }
+    .campus-chart .value { min-width:7.5em; }
+    .diverging { display:grid; grid-template-columns:1fr 1fr; gap:2px; background:none; border-radius:0; }
+    .diverging > div { display:flex; background:#eaf0f0; }
+    .diverging > :first-child { justify-content:flex-end; }
+    .diverging .bar { border-radius:2px; }
+    .diverging .decrease { background:#a3432c; }
     .chart-key { display:flex; flex-wrap:wrap; gap:.5rem 1rem; color:var(--muted); font-size:.88rem; }
     .swatch { display:inline-block; width:.9em; height:.9em; margin-right:.35em; border-radius:.2em; background:var(--teal-dark); }
     .swatch.mean, .bar.mean { background:#4468a0; }
@@ -100,6 +107,33 @@
         <table><caption>Mean sale price and rank under each price rule</caption><thead><tr><th scope="col">City</th><th scope="col" class="num">All-sales mean</th><th scope="col" class="num">All-sales rank</th><th scope="col" class="num">Valid-price mean</th><th scope="col" class="num">Valid-price rank</th><th scope="col">Change</th></tr></thead><tbody id="q3-table"></tbody></table>
       </div>
     </section>
+    <section class="panel" aria-labelledby="q4-title">
+      <h2 id="q4-title">Q4. How did median sale prices change from 2024 to 2025?</h2>
+      <p class="intro">Closing year comes from the recorded sale date. The chart shows percentage change from the 2024 median to the 2025 median. The center line marks zero. Eligible prices are $10,000 through $5,000,000, inclusive.</p>
+      <p class="answer" id="q4-answer"></p>
+      <div class="chart campus-chart" id="q4-chart" role="img" aria-label="Campus median prices and percentage change. Exact values follow in the table."></div>
+      <div class="table-wrap" tabindex="0" role="region" aria-label="Campus median prices and percentage change">
+        <table><caption>Campus median prices and percentage change</caption><thead><tr><th scope="col">Campus area</th><th scope="col" class="num">2024 median</th><th scope="col" class="num">2025 median</th><th scope="col" class="num">Change</th></tr></thead><tbody id="q4-table"></tbody></table>
+      </div>
+    </section>
+    <section class="panel" aria-labelledby="q5-title">
+      <h2 id="q5-title">Q5. Where did homes go under contract fastest and slowest?</h2>
+      <p class="intro">Days on market are calendar days from listing to contract. Both dates are required. Same-day contracts count as zero. The median describes sales with both dates recorded. Eligible prices are $10,000 through $5,000,000, inclusive.</p>
+      <p class="answer" id="q5-answer"></p>
+      <div class="chart campus-chart" id="q5-chart" role="img" aria-label="Median time from listing to contract. Exact values follow in the table."></div>
+      <div class="table-wrap" tabindex="0" role="region" aria-label="Median time from listing to contract">
+        <table><caption>Median time from listing to contract</caption><thead><tr><th scope="col">Campus area</th><th scope="col" class="num">Eligible sales</th><th scope="col" class="num">Median days</th></tr></thead><tbody id="q5-table"></tbody></table>
+      </div>
+    </section>
+    <section class="panel" aria-labelledby="q6-title">
+      <h2 id="q6-title">Q6. Which campus areas had the highest and lowest tax burdens?</h2>
+      <p class="intro">The chart divides total reported annual property tax by total sale price for the same sales. Tax must be greater than zero and strictly below 10% of the sale price. Eligible prices are $10,000 through $5,000,000, inclusive.</p>
+      <p class="answer" id="q6-answer"></p>
+      <div class="chart campus-chart" id="q6-chart" role="img" aria-label="Annual tax and sale price totals. Exact values follow in the table."></div>
+      <div class="table-wrap" tabindex="0" role="region" aria-label="Annual tax and sale price totals">
+        <table><caption>Annual tax and sale price totals</caption><thead><tr><th scope="col">Campus area</th><th scope="col" class="num">Eligible sales</th><th scope="col" class="num">Total annual tax</th><th scope="col" class="num">Total sale price</th><th scope="col" class="num">Tax burden</th></tr></thead><tbody id="q6-table"></tbody></table>
+      </div>
+    </section>
     <section class="panel" aria-labelledby="scatter-title">
       <h2 id="scatter-title">Do bigger homes sell for more?</h2>
       <p class="intro">Each dot is one eligible home sale. Finished living area is on the horizontal axis and sale price is on the vertical axis.</p>
@@ -107,7 +141,7 @@
       <p class="notes" id="scatter-note">The plot includes prices from $10,000 through $5,000,000, inclusive, and requires a positive, reported finished living area.</p>
       <p class="intro" id="scatter-count" aria-live="polite"></p>
     </section>
-    <p class="notes">Means are displayed to the nearest cent and percentage gaps to six decimal places. Comparisons and ranks use unrounded values. Sale prices are reported by the collection source and have not been independently verified against county records.</p>
+    <p class="notes">Means are displayed to the nearest cent and percentages to six decimal places. Comparisons and ranks use unrounded values. Sale prices are reported by the collection source and have not been independently verified against county records.</p>
   </main>
   <footer><p>Source: College-town home sales dataset, version 1.0 (2026). University of Illinois-Deloitte Foundation Center for Business Emerging Technologies. Data collected March 2026.</p></footer>
   <script>
@@ -130,11 +164,14 @@
       if(field||row.length){row.push(field.replace(/\r$/,''));rows.push(row);}
       return rows;
     }
+    function medianOf(values) {
+      values.sort((a, b) => a - b);
+      return (values[Math.floor((values.length - 1) / 2)] + values[Math.floor(values.length / 2)]) / 2;
+    }
+
     function priceStats(prices) {
-      prices.sort((a, b) => a - b);
       const count = prices.length;
-      const middle = Math.floor(count / 2);
-      const median = (prices[Math.floor((count - 1) / 2)] + prices[middle]) / 2;
+      const median = medianOf(prices);
       const sum = prices.reduce((total, price) => total + price, 0);
       return { count, median, sum, mean: sum / count };
     }
@@ -231,15 +268,84 @@
       ]);
     }
 
+    function compareRatios(a, b) {
+      const left = BigInt(a.numerator) * BigInt(b.denominator);
+      const right = BigInt(b.numerator) * BigInt(a.denominator);
+      return Number(left < right) - Number(left > right);
+    }
+
+    function campusChart(id, ordered, value, label, diverging = false) {
+      const max = Math.max(...ordered.map(campus => Math.abs(value(campus)))) || 1;
+      document.querySelector(id).innerHTML = ordered.map(campus => {
+        const number = value(campus);
+        const width = Math.abs(number) / max * 100;
+        const track = diverging
+          ? `<div class="track diverging"><div><div class="bar decrease" style="width:${number < 0 ? width : 0}%"></div></div><div><div class="bar" style="width:${number > 0 ? width : 0}%"></div></div></div>`
+          : bar(number, max);
+        return `<div class="bar-row"><span class="place">${campus.name}</span>${track}<span class="value">${label(number)}</span></div>`;
+      }).join('');
+    }
+
+    function renderCampusQuestions(campuses) {
+      const changes = campuses.map(campus => {
+        const prior = medianOf(campus.prices2024);
+        const current = medianOf(campus.prices2025);
+        return { name: campus.name, prior, current, numerator: 2 * (current - prior), denominator: 2 * prior };
+      }).sort(compareRatios);
+      const ratio = campus => campus.numerator / campus.denominator;
+      const signedPercent = value => value > 0 ? `+${percent(value)}` : percent(value);
+      const largest = changes.filter(campus => compareRatios(campus, changes[0]) === 0 && campus.numerator > 0);
+      const declines = changes.filter(campus => campus.numerator < 0);
+      const formatList = new Intl.ListFormat('en-US');
+      const changeLabels = list => formatList.format(list.map(campus =>
+        `${campus.name} (${signedPercent(ratio(campus))}, from ${dollars(campus.prior)} to ${dollars(campus.current)})`
+      ));
+      document.querySelector('#q4-answer').textContent =
+        `${largest.length ? `The largest increase was at ${changeLabels(largest)}.` : 'No campus area increased.'} ${declines.length ? `Median prices declined at ${changeLabels(declines)}.` : 'No campus area decreased.'}`;
+      campusChart('#q4-chart', changes, ratio, signedPercent, true);
+      showRows('#q4-table', changes, campus => [dollars(campus.prior), dollars(campus.current), signedPercent(ratio(campus))]);
+
+      const times = campuses.map(campus => ({
+        name: campus.name, count: campus.days.length, median: medianOf(campus.days)
+      })).sort((a, b) => a.median - b.median);
+      const namesAt = (list, matches) => formatList.format(list.filter(matches).map(campus => campus.name));
+      const fastest = times[0].median;
+      const slowest = times.at(-1).median;
+      const dayLabel = days => `${days} ${days === 1 ? 'day' : 'days'}`;
+      document.querySelector('#q5-answer').textContent =
+        `The fastest median was ${dayLabel(fastest)} at ${namesAt(times, campus => campus.median === fastest)}. The slowest was ${dayLabel(slowest)} at ${namesAt(times, campus => campus.median === slowest)}.`;
+      campusChart('#q5-chart', times, campus => campus.median, dayLabel);
+      showRows('#q5-table', times, campus => [campus.count.toLocaleString(), campus.median]);
+
+      // Both parts of each ratio are in cents, for exact comparison before formatting.
+      const taxes = campuses.map(campus => ({
+        name: campus.name, count: campus.taxCount, numerator: campus.taxCents, denominator: campus.taxSaleCents
+      })).sort(compareRatios);
+      const highest = taxes[0];
+      const lowest = taxes.at(-1);
+      document.querySelector('#q6-answer').textContent =
+        `The highest tax burden was ${percent(ratio(highest))} at ${namesAt(taxes, campus => compareRatios(campus, highest) === 0)}. The lowest was ${percent(ratio(lowest))} at ${namesAt(taxes, campus => compareRatios(campus, lowest) === 0)}.`;
+      campusChart('#q6-chart', taxes, ratio, percent);
+      showRows('#q6-table', taxes, campus => [
+        campus.count.toLocaleString(), money.format(campus.numerator / 100),
+        money.format(campus.denominator / 100), percent(ratio(campus))
+      ]);
+    }
+
     async function render() {
       const response = await fetch('data/college_town_home_sales.csv');
       if (!response.ok) throw new Error(`Dataset request failed (${response.status})`);
       const rows = parseCSV(await response.text());
       const headers = rows.shift();
-      const [cityIndex, stateIndex, priceIndex, areaIndex] = ['city', 'state', 'sale_price', 'living_area_sqft'].map(field => headers.indexOf(field));
-      if ([cityIndex, stateIndex, priceIndex, areaIndex].includes(-1)) throw new Error('The dataset is missing a required column.');
+      const [cityIndex, stateIndex, priceIndex, areaIndex, universityIndex, saleIndex, listIndex, contractIndex, taxIndex] =
+        ['city', 'state', 'sale_price', 'living_area_sqft', 'university', 'sale_date', 'list_date', 'contract_date', 'tax_annual_amount']
+          .map(field => headers.indexOf(field));
+      if ([cityIndex, stateIndex, priceIndex, areaIndex, universityIndex, saleIndex, listIndex, contractIndex, taxIndex].includes(-1)) {
+        throw new Error('The dataset is missing a required column.');
+      }
 
       const groups = new Map();
+      const campuses = new Map();
       const points = [];
       for (const row of rows) {
         const price = Number(row[priceIndex]);
@@ -247,8 +353,30 @@
         if (!groups.has(name)) groups.set(name, { name, allPrices: [], validPrices: [] });
         const group = groups.get(name);
         group.allPrices.push(price);
+        const university = row[universityIndex];
+        if (!campuses.has(university)) {
+          campuses.set(university, { name: university, prices2024: [], prices2025: [], days: [], taxCount: 0, taxCents: 0, taxSaleCents: 0 });
+        }
+        const campus = campuses.get(university);
         if (validPrice(price)) {
           group.validPrices.push(price);
+          const saleYear = row[saleIndex].slice(0, 4);
+          if (saleYear === '2024') campus.prices2024.push(price);
+          if (saleYear === '2025') campus.prices2025.push(price);
+
+          const listDate = row[listIndex];
+          const contractDate = row[contractIndex];
+          if (listDate && contractDate) {
+            // ISO date-only strings parse at UTC midnight, so daylight saving time cannot change day counts.
+            campus.days.push((Date.parse(contractDate) - Date.parse(listDate)) / 86400000);
+          }
+
+          const taxCents = Math.round(Number(row[taxIndex]) * 100);
+          if (taxCents > 0 && taxCents < price * 10) {
+            campus.taxCount++;
+            campus.taxCents += taxCents;
+            campus.taxSaleCents += price * 100;
+          }
           const area = Number(row[areaIndex]);
           if (Number.isFinite(area) && area > 0) points.push({ area, price });
         }
@@ -262,6 +390,7 @@
       renderMedian(cities);
       renderGaps(cities);
       renderRanks(cities);
+      renderCampusQuestions([...campuses.values()].sort((a, b) => a.name.localeCompare(b.name)));
       scatterPoints = points;
       document.querySelector('#scatter-count').textContent = `${points.length.toLocaleString()} sales shown`;
       drawScatter(scatterPoints);
