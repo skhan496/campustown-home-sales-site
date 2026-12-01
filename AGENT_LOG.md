@@ -23,3 +23,9 @@
 - **Asked** to compare campus-area median price changes, median days on market, and annual tax burdens using the full applicable dataset. The user confirmed that Q5 requires both dates and a valid sale price, and includes same-day contracts.
 - **Implemented** Q4–Q6 as separate charts, written answers, and tables for all 11 campus areas. The calculations use the inclusive $10,000–$5,000,000 range. Q4 uses the closing year, Q5 uses calendar days from listing to contract, and Q6 divides the tax and price totals over the same qualifying sales. Q1–Q3 and the scatter plot were preserved.
 - **Verified** all 33 rendered campus rows against independent calculations from the original read-only SQLite database. Chromium checks at 390px and 1280px covered all six charts and tables and the scatter count. Q5 includes 28,028 sales, of which 383 went under contract on the listing date. No discrepancies were found. All five source files are unchanged.
+
+## 2026-12-01: Implement Part 2 Q7–Q10
+
+- **Asked** for interactive city, month, and campus comparisons with automatic chart and answer updates, tie reporting, and typed price inputs.
+- **Implemented** Q7 bedroom comparisons, Q8 market-time comparisons, Q9 monthly closing counts, and Q10 campus-distance distributions from the original CSV. Missing distances are excluded from the median and are counted separately from sales that match the other filters. Q1–Q6 and the exploratory scatter plot are independent of the controls.
+- **Verified** 20 input combinations against the original read-only SQLite dataset in Chromium at 390px and 1280px. Checked both assignment price endpoints, fractional typed boundaries, tied results, zero-count months, blank and reversed price inputs, and no qualifying sales. Used an in-memory CSV response to exercise an empty city-year selection and missing bedroom and distance values that the original data does not have. The original five data files are unchanged.

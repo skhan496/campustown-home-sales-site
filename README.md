@@ -20,6 +20,15 @@ Q4–Q6 all use the inclusive $10,000–$5,000,000 sale price range. The Q4–Q6
 
 The answers always use the full applicable dataset. Medians retain half-dollar values where applicable. Means are displayed to the nearest cent and percentages to six decimal places. Comparisons and ranks use unrounded values.
 
+## Interactive questions
+
+- **Q7** compares median sale price and sale count by city for an exact bedroom count.
+- **Q8** compares median calendar days on market and eligible sale count by city. Visitors can type any minimum and maximum price, and both endpoints are inclusive. Both listing and contract dates are required.
+- **Q9** shows January through December for the selected city and closing year, including months with zero sales. Every row with a valid closing date is eligible regardless of price.
+- **Q10** uses a campus area, a typed maximum budget, and a minimum bedroom count. It reports the number of matching sales and plots the distribution of recorded straight-line distances. If some distances are missing, it gives the count used for the median separately.
+
+Q7, Q8, and Q10 apply the inclusive $10,000–$5,000,000 assignment bounds along with the selected inputs. The interactive answers and charts update as selections change. Q1–Q6 and the scatter plot remain independent of these controls.
+
 The separate home-size scatter plot shows finished living area against sale price, one dot per sale. It uses the same inclusive price range as Q1 and excludes sales with missing or nonpositive finished living area.
 
 ## Original data
