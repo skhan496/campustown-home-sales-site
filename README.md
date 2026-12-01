@@ -44,6 +44,14 @@ The Explore map shows 18 cities or 11 campus areas. Each marker uses the median 
 Use **Copy filtered link** to share the current selections. Explore stores nondefault filters in the URL and preserves other query parameters and the page fragment. Reloading or using Back and Forward restores the filters. Malformed values fall back to defaults, and the URL keeps the last valid filters while a range is being edited. Reset removes Explore’s filter parameters.
 
 
+## Compare locations and browse sales
+
+**Compare locations** displays median sale price and qualifying sale count for two different cities or campus areas, including mixed pairs. Two bar charts use the same color for each location. The default pair is the University of Illinois Urbana-Champaign campus area and Ann Arbor, MI.
+
+**Sortable sales table** displays the original listing ID, sale price, city and state, closing date, bedroom count, and finished living area. Select a column header to change the sort or reverse its direction. Missing values and nonpositive living areas display as a dash and sort last in either direction. The original listing ID breaks ties. The table shows 25 records per page, returns to the first page when sorting changes, and stacks each record on narrow screens.
+
+Both sections use the inclusive $10,000–$5,000,000 price scope. They operate independently of Explore and Q1–Q10, and each qualifying listing is retained even when multiple sales share an address.
+
 ## Original data
 
 The source CSV contains 35,442 completed sales and 34 fields. The same dataset is supplied as Excel, SQLite, DuckDB, and Parquet. The table in SQLite and DuckDB is `home_sales`. Keep all five source files unchanged. Read [the data description sheet](docs/data_description_sheet.md) before extending the analysis. Use `listing_id` as the row key, `university` for campus area, and keep ZIP codes, county FIPS codes, and parcel numbers as text.

@@ -127,6 +127,40 @@
     .explore-map-panel .notes { margin-block:.55rem; }
     .explore-link-controls { display:flex; align-items:center; flex-wrap:wrap; gap:.55rem; margin-block:.8rem; }
     .explore-link-controls input { width:min(100%,30rem); }
+    .compare-stats, .compare-charts { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.8rem; }
+    .compare-stats > div { border:1px solid var(--line); border-top:4px solid var(--compare-color); border-radius:.6rem; padding:clamp(.55rem,2vw,1rem); }
+    .compare-color-1 { --compare-color:var(--teal-dark); }
+    .compare-color-2 { --compare-color:#7d4c91; }
+    .compare-stats h3 { margin:0; font-size:1rem; overflow-wrap:anywhere; }
+    .compare-stats dl { margin:.75rem 0 0; }
+    .compare-stats dt { color:var(--muted); font-size:.85rem; }
+    .compare-stats dd { margin:0 0 .55rem; font-size:clamp(1rem,3vw,1.35rem); font-weight:750; font-variant-numeric:tabular-nums; }
+    .compare-stats dd:last-child { margin-bottom:0; }
+    .compare-charts h3 { margin:1.15rem 0 .5rem; font-size:1rem; }
+    .compare-bar { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:.25rem .55rem; align-items:baseline; margin:.65rem 0; }
+    .compare-bar .place { overflow-wrap:anywhere; }
+    .compare-bar .track { grid-column:1 / -1; height:10px; }
+    .compare-bar .bar { background:var(--compare-color); }
+    .sales-pagination { display:flex; flex-wrap:wrap; gap:.4rem; margin:.7rem 0; }
+    .sales-pagination button, .sales-sort { min-height:44px; border:1px solid #a5b5bf; border-radius:.4rem; background:white; color:var(--ink); padding:.38rem .55rem; font:inherit; cursor:pointer; }
+    .sales-pagination button:disabled { opacity:.5; cursor:default; }
+    .sales-sort { display:inline-flex; align-items:center; gap:.3rem; width:100%; justify-content:space-between; text-align:left; font-weight:700; letter-spacing:normal; text-transform:none; }
+    .sort-icon { color:var(--muted); font-size:1rem; }
+    .sales-table th[aria-sort] button { color:var(--teal-dark); background:#eaf6f4; border-color:#8bb7b4; }
+    .sales-table th[aria-sort] .sort-icon { color:inherit; }
+    .sales-table td { overflow-wrap:anywhere; font-variant-numeric:tabular-nums; }
+    .sales-field-label { display:none; }
+    .sales-pagination button:focus-visible, .sales-sort:focus-visible, #sales-page-status:focus-visible { outline:3px solid var(--teal-dark); outline-offset:2px; }
+    @media(max-width:720px) {
+      .compare-charts { grid-template-columns:1fr; gap:0; }
+      .sales-table, .sales-table thead, .sales-table tbody { display:block; }
+      .sales-table thead tr { display:flex; flex-wrap:wrap; gap:.35rem; margin-bottom:.75rem; }
+      .sales-table thead th { padding:0; border:0; }
+      .sales-table thead th:first-child { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+      .sales-table tbody tr { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.4rem .75rem; padding:.7rem; margin-bottom:.45rem; border:1px solid var(--line); border-radius:.45rem; }
+      .sales-table tbody td { display:block; min-width:0; padding:0; border:0; }
+      .sales-field-label { display:block; color:var(--muted); font-size:.78rem; }
+    }
   </style>
 </head>
 <body>
@@ -295,11 +329,62 @@
       <p class="notes" id="scatter-note">The plot includes prices from $10,000 through $5,000,000, inclusive, and requires a positive, reported finished living area.</p>
       <p class="intro" id="scatter-count" aria-live="polite"></p>
     </section>
+    <section class="panel" id="compare-locations" aria-labelledby="compare-title">
+      <h2 id="compare-title">Compare locations</h2>
+      <p class="intro">Compare two cities or campus areas, or pair a city with a campus area. This section uses sales from $10,000 through $5,000,000, inclusive. Explore filters do not apply here.</p>
+      <div class="question-controls">
+        <label>First location<select id="compare-first" disabled><option value="">Choose a location</option></select></label>
+        <label>Second location<select id="compare-second" disabled><option value="">Choose a location</option></select></label>
+      </div>
+      <p class="notes" role="status">Loading comparison locations…</p>
+      <div class="compare-results" hidden>
+        <div class="compare-stats">
+          <div class="compare-color-1"><h3></h3><dl><dt>Median sale price</dt><dd class="compare-price"></dd><dt>Qualifying sales</dt><dd class="compare-count"></dd></dl></div>
+          <div class="compare-color-2"><h3></h3><dl><dt>Median sale price</dt><dd class="compare-price"></dd><dt>Qualifying sales</dt><dd class="compare-count"></dd></dl></div>
+        </div>
+        <div class="compare-charts">
+          <div><h3 id="compare-median-title">Median sale price</h3><div role="group" aria-labelledby="compare-median-title" data-metric="median"></div></div>
+          <div><h3 id="compare-count-title">Qualifying sale count</h3><div role="group" aria-labelledby="compare-count-title" data-metric="count"></div></div>
+        </div>
+      </div>
+    </section>
+    <section class="panel" id="sales-records" aria-labelledby="sales-title">
+      <h2 id="sales-title">Sortable sales table</h2>
+      <p class="intro">Browse original sale records priced from $10,000 through $5,000,000, inclusive. Explore filters do not apply to the table. Select a column heading to sort, or select it again to reverse the order.</p>
+      <p class="notes" id="sales-missing">Missing values and nonpositive living areas display as — and sort last. Listing ID breaks ties when values are equal.</p>
+      <p class="notes" id="sales-page-status" role="status" tabindex="-1">Loading qualifying sales…</p>
+      <nav class="sales-pagination" aria-label="Sales table pagination">
+        <button type="button" data-page="first" aria-controls="sales-table" disabled>First</button>
+        <button type="button" data-page="previous" aria-controls="sales-table" disabled>Previous</button>
+        <button type="button" data-page="next" aria-controls="sales-table" disabled>Next</button>
+        <button type="button" data-page="last" aria-controls="sales-table" disabled>Last</button>
+      </nav>
+      <table class="sales-table" id="sales-table" role="table" aria-labelledby="sales-title" aria-describedby="sales-missing sales-page-status">
+        <thead role="rowgroup">
+          <tr role="row">
+            <th scope="col" role="columnheader">Listing ID</th>
+            <th scope="col" role="columnheader"><button type="button" class="sales-sort" data-sort="price" data-label="sale price">Sale price <span class="sort-icon" aria-hidden="true">↕</span></button></th>
+            <th scope="col" role="columnheader"><button type="button" class="sales-sort" data-sort="city" data-label="city">City <span class="sort-icon" aria-hidden="true">↕</span></button></th>
+            <th scope="col" role="columnheader"><button type="button" class="sales-sort" data-sort="date" data-label="closing date">Closing date <span class="sort-icon" aria-hidden="true">↕</span></button></th>
+            <th scope="col" role="columnheader"><button type="button" class="sales-sort" data-sort="beds" data-label="bedrooms">Bedrooms <span class="sort-icon" aria-hidden="true">↕</span></button></th>
+            <th scope="col" role="columnheader"><button type="button" class="sales-sort" data-sort="area" data-label="living area">Living area (sq ft) <span class="sort-icon" aria-hidden="true">↕</span></button></th>
+          </tr>
+        </thead>
+        <tbody role="rowgroup"></tbody>
+      </table>
+      <nav class="sales-pagination sales-page-bottom" aria-label="Sales table pagination after records">
+        <button type="button" data-page="first" aria-controls="sales-table" disabled>First</button>
+        <button type="button" data-page="previous" aria-controls="sales-table" disabled>Previous</button>
+        <button type="button" data-page="next" aria-controls="sales-table" disabled>Next</button>
+        <button type="button" data-page="last" aria-controls="sales-table" disabled>Last</button>
+      </nav>
+    </section>
     <p class="notes">Means are displayed to the nearest cent and percentages to six decimal places. Comparisons and ranks use unrounded values. Sale prices are reported by the collection source and have not been independently verified against county records.</p>
   </main>
   <footer><p>Source: College-town home sales dataset, version 1.0 (2026). University of Illinois-Deloitte Foundation Center for Business Emerging Technologies. Data collected March 2026.</p></footer>
   <script src="assets/leaflet/leaflet.js"></script>
   <script src="assets/explore-map.js"></script>
+  <script src="assets/compare-sales.js"></script>
   <script>
     const minPrice = 10000;
     const maxPrice = 5000000;
@@ -938,6 +1023,7 @@
       drawScatter(scatterPoints);
       setupInteractiveQuestions(rows, headers);
       setupExplore(rows, headers);
+      setupComparisonAndSales(rows, headers);
     }
     function drawScatter(points) {
       const canvas=document.querySelector('#scatter'), rect=canvas.getBoundingClientRect(), dpr=window.devicePixelRatio||1;
