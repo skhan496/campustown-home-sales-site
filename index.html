@@ -161,6 +161,16 @@
       .sales-table tbody td { display:block; min-width:0; padding:0; border:0; }
       .sales-field-label { display:block; color:var(--muted); font-size:.78rem; }
     }
+    .project-notes :is(p, ul) { max-width:78ch; }
+    .project-notes h3 { margin:1.2rem 0 .4rem; }
+    .project-notes h3 + p { margin-top:0; }
+    .project-notes code { overflow-wrap:anywhere; }
+    .insights-table { width:100%; max-width:34rem; table-layout:fixed; margin:1rem 0 1.5rem; }
+    .insights-table th, .insights-table td { padding:.5rem .3rem; }
+    .insights-table thead th { letter-spacing:normal; text-transform:none; }
+    .insights-table thead th:first-child { width:25%; }
+    .insights-table td { white-space:nowrap; font-variant-numeric:tabular-nums; }
+    .insights-table :is(th, td):not(:first-child) { text-align:right; }
   </style>
 </head>
 <body>
@@ -379,7 +389,56 @@
         <button type="button" data-page="last" aria-controls="sales-table" disabled>Last</button>
       </nav>
     </section>
-    <p class="notes">Means are displayed to the nearest cent and percentages to six decimal places. Comparisons and ranks use unrounded values. Sale prices are reported by the collection source and have not been independently verified against county records.</p>
+    <section class="panel project-notes" id="data-and-methods" aria-labelledby="methods-title">
+      <h2 id="methods-title">Data and Methods</h2>
+      <h3>Dataset and source</h3>
+      <p>The site uses the original College-town home sales CSV. Each row records a completed sale from public property listings. The source reports sale prices and property details as collected, without independent verification against county records.</p>
+      <p>University of Illinois-Deloitte Foundation Center for Business Emerging Technologies. (2026). <cite>College-town home sales dataset</cite> (Version 1.0) [Data set]. Data collected March 2026. <a href="docs/data_description_sheet.md">Data description sheet</a></p>
+
+      <h3>Sale prices and exceptions</h3>
+      <p>The standard analysis includes recorded prices from $10,000 through $5,000,000, including both endpoints. Q1, Q4–Q8, and Q10 use this scope, as do Explore, the location comparison, the sortable table, and the home-size scatter plot. Q8 and Q10 also apply the visitor’s inclusive price range or budget within those limits.</p>
+      <ul>
+        <li>Q2 uses all reported prices to compare the mean with the median in each city.</li>
+        <li>Q3 compares two rankings: one using every reported price and one using the standard price scope.</li>
+        <li>Q9 counts all rows with a valid closing date in the selected city and year, regardless of sale price. Months with zero sales are displayed.</li>
+      </ul>
+
+      <h3>Dates and eligibility</h3>
+      <p>Q5 and Q8 calculate days on market in calendar days as <code>contract_date</code> minus <code>list_date</code>. Both dates must be present. A sale that goes under contract on the listing date counts as zero days. For Q4 and Q9, the year comes from <code>sale_date</code>, the closing date. A sale without a closing date cannot be assigned to a closing year or month.</p>
+      <p>Bedroom filters require a recorded bedroom count when a count is selected. Q10 uses recorded straight-line distances for its median and reports the distance count separately when it differs from the number of matching sales. Q6 divides the sum of qualifying annual taxes by the sum of sale prices for the same records. It requires a positive reported tax below 10% of the sale price.</p>
+      <p>The scatter plot and any narrowed Explore living-area range require a positive recorded living area. At Explore’s full range, sales with missing or nonpositive area remain eligible. Missing garage status is Unknown. The sortable table shows a dash for missing values and nonpositive living areas and sorts them last.</p>
+
+      <h3>Location and record identity</h3>
+      <p>Cities are grouped by the recorded city and state together. Campus areas use <code>university</code>, the nearest campus assigned by the dataset using the property's coordinates and campus landmarks. The map places city and campus-area markers at their median recorded latitude and longitude.</p>
+      <p><code>listing_id</code> identifies each sale record. Multiple records can share a street address when a building contains separate units or a property sells more than once, so the site retains separate listings at the same address.</p>
+
+      <h3>Charts and precision</h3>
+      <p>Q1 uses a bar chart to compare city medians, Q3 uses a slope chart to show rank changes, and Q10 uses a histogram to show how recorded distances are distributed across intervals. Q2 also uses grouped bars to compare means with medians. The separate scatter plot shows sale price against finished living area. Means are displayed to the nearest cent and question percentages to six decimal places. Comparisons and rankings use unrounded values.</p>
+    </section>
+    <section class="panel project-notes" id="insights" aria-labelledby="insights-title">
+      <h2 id="insights-title">Insights</h2>
+      <div id="insight-part-1">
+        <h3>Part 1 · How unusual prices affect the Athens average</h3>
+        <p>The original dataset includes reported sale prices that are unusually low or high. Those prices matter because the mean adds every price before dividing by the number of sales. A small number of unusually large prices can raise it substantially. The median depends on the middle of the sorted prices and is less sensitive to values at either end.</p>
+        <p>Athens, Georgia, illustrates the difference. I compared all Athens sales with the records that meet the assignment’s inclusive $10,000 to $5,000,000 price rule. In the original SQLite data, the all-sales mean is <span id="athens-all-mean"></span>. Removing the <span id="athens-excluded"></span> records outside the range reduces the mean to <span id="athens-valid-mean"></span>, a decline of approximately <span id="athens-mean-decrease"></span>. The median remains <span id="athens-median"></span>. The price limits define the records used for the comparison. Determining whether an excluded price is correct would require checking the underlying transaction.</p>
+        <p>The website keeps both views available. Q2 uses the original prices to show the gap between the mean and median, and Q3 shows how average-price rankings change when the bounds are applied. Most other price analyses use the bounded group. The Athens comparison shows why the choice of records should be stated when interpreting a local average and why reporting a median alongside it adds context.</p>
+        <table class="insights-table">
+          <caption>Athens, GA sale prices before and after applying the price rule</caption>
+          <thead><tr><th scope="col">Measure</th><th scope="col">All sales</th><th scope="col">Within price rule</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Sales</th><td id="athens-table-all-count">—</td><td id="athens-table-valid-count">—</td></tr>
+            <tr><th scope="row">Mean</th><td id="athens-table-all-mean">—</td><td id="athens-table-valid-mean">—</td></tr>
+            <tr><th scope="row">Median</th><td id="athens-table-all-median">—</td><td id="athens-table-valid-median">—</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div id="insight-part-2">
+        <h3>Part 2 · Coding agent, pandas, and SQL</h3>
+        <p>I used the coding agent to turn the assignment questions into a website with charts, filters, and a sortable sales table. It helped connect tasks that a notebook would usually handle separately. For example, the Explore map and the location dropdown use the same filter state, so either control updates the sale count, median, and chart. The agent also tested that saved links restored those selections in a fresh browser session.</p>
+        <p>I still had to check how the assignment rules were interpreted. For Q5, I clarified that a sale needed both a listing date and a contract date and still had to meet the assignment’s price limits. Same-day contracts counted as zero days. That clarification mattered because the median depends on which sales are eligible and how their time on market is measured.</p>
+        <p>SQLite provided an independent check on the website’s numerical answers. Browser testing checked a different part of the work, including whether the filters, charts, and table behaved as intended on phones and desktop screens. In Jupyter, pandas is well suited to inspecting intermediate results and trying out calculations. SQL makes inclusion rules explicit and repeatable. The coding agent is more useful when the task is to build and test the interactive site, and the notebook and database remain useful for checking the analysis that the site presents.</p>
+      </div>
+    </section>
   </main>
   <footer><p>Source: College-town home sales dataset, version 1.0 (2026). University of Illinois-Deloitte Foundation Center for Business Emerging Technologies. Data collected March 2026.</p></footer>
   <script src="assets/leaflet/leaflet.js"></script>
@@ -959,6 +1018,21 @@
       restoreURL();
     }
 
+    function renderPriceInsight(cities) {
+      const athens = cities.find(city => city.name === 'Athens, GA');
+      if (!athens) return;
+      const { all, valid } = athens;
+      for (const [scope, stats] of Object.entries({ all, valid })) {
+        document.querySelector(`#athens-table-${scope}-count`).textContent = stats.count.toLocaleString('en-US');
+        document.querySelector(`#athens-table-${scope}-mean`).textContent = money.format(stats.mean);
+        document.querySelector(`#athens-table-${scope}-median`).textContent = dollars(stats.median);
+        document.querySelector(`#athens-${scope}-mean`).textContent = money.format(stats.mean);
+      }
+      document.querySelector('#athens-excluded').textContent = (all.count - valid.count).toLocaleString('en-US');
+      document.querySelector('#athens-mean-decrease').textContent = ((all.mean - valid.mean) / all.mean * 100).toFixed(2) + '%';
+      document.querySelector('#athens-median').textContent = dollars(valid.median);
+    }
+
     async function render() {
       const response = await fetch('data/college_town_home_sales.csv');
       if (!response.ok) throw new Error(`Dataset request failed (${response.status})`);
@@ -1024,6 +1098,7 @@
       setupInteractiveQuestions(rows, headers);
       setupExplore(rows, headers);
       setupComparisonAndSales(rows, headers);
+      renderPriceInsight(cities);
     }
     function drawScatter(points) {
       const canvas=document.querySelector('#scatter'), rect=canvas.getBoundingClientRect(), dpr=window.devicePixelRatio||1;
