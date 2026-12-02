@@ -275,6 +275,47 @@
     .explore-map-frame .leaflet-bar a.leaflet-disabled { background:var(--control-disabled); color:var(--muted); }
     .explore-map-frame .leaflet-bar a:focus-visible { outline:3px solid var(--focus); outline-offset:0; }
     .project-notes a { color:var(--accent-strong); }
+    .chart-title { margin:1.2rem 0 .45rem; font-size:1.05rem; line-height:1.25; font-weight:750; }
+    .chart-title + .chart { margin-top:.65rem; }
+    .chart-title + .chart-key { margin-bottom:.65rem; }
+    .summary.is-loading { padding:.7rem .9rem; background:var(--accent-wash); border-inline-start:3px solid var(--accent); border-radius:var(--control-radius); color:var(--accent-strong); }
+    .bar-row { min-width:0; }
+    .bar-row .place { min-width:0; overflow-wrap:anywhere; }
+    .question-field-label { display:none; }
+    .sort-icon { flex:0 0 1rem; width:1rem; height:1rem; stroke:currentColor; fill:none; stroke-width:1.65; stroke-linecap:round; stroke-linejoin:round; }
+    .sales-table th[aria-sort] .sort-icon { stroke-width:2; }
+    .explore-map-frame .leaflet-bar a { width:44px; height:44px; line-height:44px; }
+    .explore-map-tools :is(button, select), .explore-link-controls button { margin:0; }
+    .question-controls label { align-content:start; }
+    .question-controls :is(input, select) { min-width:0; }
+    .explore-area .explore-controls { grid-template-columns:repeat(2,minmax(0,1fr)); }
+    @media(max-width:740px) {
+      .question-panel .table-wrap { overflow:visible; }
+      .question-panel table, .question-panel tbody { display:block; }
+      .question-panel table caption { display:block; padding:.35rem 0 .6rem; }
+      .question-panel thead { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+      .question-panel tbody tr { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.55rem .8rem; padding:.75rem; margin-bottom:.48rem; border:1px solid var(--line); border-radius:var(--control-radius); }
+      .question-panel tbody tr.result-highlight { border-inline-start:3px solid var(--accent); }
+      .question-panel tbody tr.result-highlight th { box-shadow:none; padding:0; }
+      .question-panel tbody th { grid-column:1 / -1; }
+      .question-panel tbody td, .question-panel tbody th { display:block; min-width:0; padding:0; border:0; text-align:start; white-space:normal; overflow-wrap:anywhere; }
+      .question-field-label { display:block; font-size:.78rem; font-weight:650; color:var(--muted); }
+      .question-field-value { font-variant-numeric:tabular-nums; }
+    }
+    @media(max-width:480px) {
+      .site-nav a { min-height:44px; }
+      .question-panel .bar-row, #explore-chart .bar-row { grid-template-columns:minmax(0,1fr) max-content; gap:.25rem .6rem; }
+      .question-panel .bar-row > :nth-child(2), #explore-chart .bar-row > :nth-child(2) { grid-column:1 / -1; grid-row:2; }
+      .question-panel .bar-row > .value, #explore-chart .bar-row > .value { grid-column:2; grid-row:1; min-width:0; }
+      .question-panel .bar-row.result-highlight { padding:.28rem .4rem .38rem .5rem; }
+      .question-panel .track, #explore-chart .track { height:10px; }
+      .question-panel .price-pair .track { height:7px; }
+      .question-panel .chart { gap:.8rem; }
+      .explore-map-tools button { flex:1 1 auto; }
+      .explore-range-track { inset-inline:18px; }
+      .explore-range input::-webkit-slider-thumb { width:36px; height:36px; }
+      .explore-range input::-moz-range-thumb { width:36px; height:36px; }
+    }
   </style>
 </head>
 <body>
@@ -303,7 +344,7 @@
     </ul>
   </nav>
   <main id="main-content" tabindex="-1">
-    <div class="summary" id="summary" aria-live="polite">Loading verified sale records…</div>
+    <div class="summary is-loading" id="summary" role="status">Loading the sales dataset…</div>
     <section class="panel explore" id="explore" tabindex="-1" aria-labelledby="explore-title">
       <div class="explore-heading">
         <div>
@@ -374,9 +415,10 @@
       <h3 id="q1-title"><span class="question-number">Q1.</span> Which city has the highest median sale price?</h3>
       <p class="intro">Includes sales from $10,000 through $5,000,000, inclusive. City results combine the city name and state.</p>
       <p class="answer" id="q1-answer"></p>
-      <div class="chart" id="q1-chart" role="img" aria-label="Horizontal bar chart of valid-price medians. Exact values follow in the table."></div>
-      <div class="table-wrap" tabindex="0" role="region" aria-label="Q1 city medians">
-        <table><caption>Median sale price by city</caption><thead><tr><th scope="col">City</th><th scope="col" class="num">Valid sales</th><th scope="col" class="num">Median</th></tr></thead><tbody id="q1-table"></tbody></table>
+      <h4 class="chart-title" id="q1-chart-title">Median sale price by city</h4>
+      <div class="chart" id="q1-chart" role="img" aria-labelledby="q1-chart-title" aria-description="Horizontal bar chart of valid-price medians. Exact values follow in the table."></div>
+      <div class="table-wrap">
+        <table role="table"><caption>Median sale price by city</caption><thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">City</th><th scope="col" role="columnheader" class="num">Valid sales</th><th scope="col" role="columnheader" class="num">Median</th></tr></thead><tbody role="rowgroup" id="q1-table"></tbody></table>
       </div>
     </section>
     <section class="panel question-panel" id="q2" aria-labelledby="q2-title" tabindex="-1">
@@ -384,46 +426,51 @@
       <p class="intro">Uses every sale. The gap is (mean − median) ÷ median, expressed as a percentage.</p>
       <p class="answer" id="q2-answer"></p>
       <p id="q2-explanation"></p>
+      <h4 class="chart-title" id="q2-chart-title">Reported mean and median sale prices</h4>
       <div class="chart-key"><span><i class="swatch mean"></i>Mean</span><span><i class="swatch"></i>Median</span></div>
-      <div class="chart" id="q2-chart" role="img" aria-label="Grouped bar chart of all-sales means and medians. Exact values follow in the table."></div>
-      <div class="table-wrap" tabindex="0" role="region" aria-label="Q2 city means, medians and gaps">
-        <table><caption>Mean, median and percentage gap by city</caption><thead><tr><th scope="col">City</th><th scope="col" class="num">Mean</th><th scope="col" class="num">Median</th><th scope="col" class="num">Gap</th></tr></thead><tbody id="q2-table"></tbody></table>
+      <div class="chart" id="q2-chart" role="img" aria-labelledby="q2-chart-title" aria-description="Grouped bar chart of all-sales means and medians. Exact values follow in the table."></div>
+      <div class="table-wrap">
+        <table role="table"><caption>Mean, median and percentage gap by city</caption><thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">City</th><th scope="col" role="columnheader" class="num">Mean</th><th scope="col" role="columnheader" class="num">Median</th><th scope="col" role="columnheader" class="num">Gap</th></tr></thead><tbody role="rowgroup" id="q2-table"></tbody></table>
       </div>
     </section>
     <section class="panel question-panel" id="q3" aria-labelledby="q3-title" tabindex="-1">
       <h3 id="q3-title"><span class="question-number">Q3.</span> How do city rankings change with the price limits?</h3>
       <p class="intro">Rank 1 is the highest mean. The chart connects each city's rank using all sales to its rank using prices from $10,000 through $5,000,000, inclusive. Cities with equal means share a rank.</p>
       <p class="answer" id="q3-answer"></p>
-      <div id="q3-chart" role="img" aria-label="Slope chart of city ranks using all sales and valid-price sales. Changed ranks are highlighted. Exact values follow in the table."></div>
-      <div class="table-wrap" tabindex="0" role="region" aria-label="Q3 city ranks and rank changes">
-        <table><caption>Mean sale price and rank under each price rule</caption><thead><tr><th scope="col">City</th><th scope="col" class="num">All-sales mean</th><th scope="col" class="num">All-sales rank</th><th scope="col" class="num">Valid-price mean</th><th scope="col" class="num">Valid-price rank</th><th scope="col">Change</th></tr></thead><tbody id="q3-table"></tbody></table>
+      <h4 class="chart-title" id="q3-chart-title">City rank before and after price limits</h4>
+      <div id="q3-chart" role="img" aria-labelledby="q3-chart-title" aria-description="Slope chart of city ranks using all sales and valid-price sales. Changed ranks are highlighted. Exact values follow in the table."></div>
+      <div class="table-wrap">
+        <table role="table"><caption>Mean sale price and rank under each price rule</caption><thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">City</th><th scope="col" role="columnheader" class="num">All-sales mean</th><th scope="col" role="columnheader" class="num">All-sales rank</th><th scope="col" role="columnheader" class="num">Valid-price mean</th><th scope="col" role="columnheader" class="num">Valid-price rank</th><th scope="col" role="columnheader">Change</th></tr></thead><tbody role="rowgroup" id="q3-table"></tbody></table>
       </div>
     </section>
     <section class="panel question-panel" id="q4" aria-labelledby="q4-title" tabindex="-1">
       <h3 id="q4-title"><span class="question-number">Q4.</span> How did median sale prices change from 2024 to 2025?</h3>
       <p class="intro">Closing year comes from the recorded sale date. The chart shows percentage change from the 2024 median to the 2025 median. The center line marks zero. Eligible prices are $10,000 through $5,000,000, inclusive.</p>
       <p class="answer" id="q4-answer"></p>
-      <div class="chart campus-chart" id="q4-chart" role="img" aria-label="Campus median prices and percentage change. Exact values follow in the table."></div>
-      <div class="table-wrap" tabindex="0" role="region" aria-label="Campus median prices and percentage change">
-        <table><caption>Campus median prices and percentage change</caption><thead><tr><th scope="col">Campus area</th><th scope="col" class="num">2024 median</th><th scope="col" class="num">2025 median</th><th scope="col" class="num">Change</th></tr></thead><tbody id="q4-table"></tbody></table>
+      <h4 class="chart-title" id="q4-chart-title">Change in median sale price from 2024 to 2025</h4>
+      <div class="chart campus-chart" id="q4-chart" role="img" aria-labelledby="q4-chart-title" aria-description="Campus median prices and percentage change. Exact values follow in the table."></div>
+      <div class="table-wrap">
+        <table role="table"><caption>Campus median prices and percentage change</caption><thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Campus area</th><th scope="col" role="columnheader" class="num">2024 median</th><th scope="col" role="columnheader" class="num">2025 median</th><th scope="col" role="columnheader" class="num">Change</th></tr></thead><tbody role="rowgroup" id="q4-table"></tbody></table>
       </div>
     </section>
     <section class="panel question-panel" id="q5" aria-labelledby="q5-title" tabindex="-1">
       <h3 id="q5-title"><span class="question-number">Q5.</span> Where did homes go under contract fastest and slowest?</h3>
       <p class="intro">Days on market are calendar days from listing to contract. Both dates are required. Same-day contracts count as zero. The median describes sales with both dates recorded. Eligible prices are $10,000 through $5,000,000, inclusive.</p>
       <p class="answer" id="q5-answer"></p>
-      <div class="chart campus-chart" id="q5-chart" role="img" aria-label="Median time from listing to contract. Exact values follow in the table."></div>
-      <div class="table-wrap" tabindex="0" role="region" aria-label="Median time from listing to contract">
-        <table><caption>Median time from listing to contract</caption><thead><tr><th scope="col">Campus area</th><th scope="col" class="num">Eligible sales</th><th scope="col" class="num">Median days</th></tr></thead><tbody id="q5-table"></tbody></table>
+      <h4 class="chart-title" id="q5-chart-title">Median days on market by campus area</h4>
+      <div class="chart campus-chart" id="q5-chart" role="img" aria-labelledby="q5-chart-title" aria-description="Median time from listing to contract. Exact values follow in the table."></div>
+      <div class="table-wrap">
+        <table role="table"><caption>Median time from listing to contract</caption><thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Campus area</th><th scope="col" role="columnheader" class="num">Eligible sales</th><th scope="col" role="columnheader" class="num">Median days</th></tr></thead><tbody role="rowgroup" id="q5-table"></tbody></table>
       </div>
     </section>
     <section class="panel question-panel" id="q6" aria-labelledby="q6-title" tabindex="-1">
       <h3 id="q6-title"><span class="question-number">Q6.</span> Which campus areas had the highest and lowest tax burdens?</h3>
       <p class="intro">The chart divides total reported annual property tax by total sale price for the same sales. Tax must be greater than zero and strictly below 10% of the sale price. Eligible prices are $10,000 through $5,000,000, inclusive.</p>
       <p class="answer" id="q6-answer"></p>
-      <div class="chart campus-chart" id="q6-chart" role="img" aria-label="Annual tax and sale price totals. Exact values follow in the table."></div>
-      <div class="table-wrap" tabindex="0" role="region" aria-label="Annual tax and sale price totals">
-        <table><caption>Annual tax and sale price totals</caption><thead><tr><th scope="col">Campus area</th><th scope="col" class="num">Eligible sales</th><th scope="col" class="num">Total annual tax</th><th scope="col" class="num">Total sale price</th><th scope="col" class="num">Tax burden</th></tr></thead><tbody id="q6-table"></tbody></table>
+      <h4 class="chart-title" id="q6-chart-title">Annual property tax as a share of sale price</h4>
+      <div class="chart campus-chart" id="q6-chart" role="img" aria-labelledby="q6-chart-title" aria-description="Annual tax and sale price totals. Exact values follow in the table."></div>
+      <div class="table-wrap">
+        <table role="table"><caption>Annual tax and sale price totals</caption><thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Campus area</th><th scope="col" role="columnheader" class="num">Eligible sales</th><th scope="col" role="columnheader" class="num">Total annual tax</th><th scope="col" role="columnheader" class="num">Total sale price</th><th scope="col" role="columnheader" class="num">Tax burden</th></tr></thead><tbody role="rowgroup" id="q6-table"></tbody></table>
       </div>
     </section>
     <section class="panel question-panel" id="q7" aria-labelledby="q7-title" tabindex="-1">
@@ -431,9 +478,10 @@
       <p class="intro">Choose an exact bedroom count. Prices must be between $10,000 and $5,000,000, inclusive.</p>
       <div class="question-controls" id="q7-controls"><label>Bedrooms<select id="q7-beds"></select></label></div>
       <p class="answer" id="q7-answer" role="status"></p>
-      <div class="chart campus-chart interactive-chart" id="q7-chart" role="group" aria-label="Median sale price by city"></div>
-      <div class="table-wrap" tabindex="0" role="region" aria-label="Median sale price by city">
-        <table><caption>Median sale price by city</caption><thead><tr><th scope="col">City</th><th scope="col" class="num">Eligible sales</th><th scope="col" class="num">Median price</th></tr></thead><tbody id="q7-table"></tbody></table>
+      <h4 class="chart-title" id="q7-chart-title">Median sale price by city</h4>
+      <div class="chart campus-chart interactive-chart" id="q7-chart" role="group" aria-labelledby="q7-chart-title" aria-description="Median sale price by city"></div>
+      <div class="table-wrap">
+        <table role="table"><caption>Median sale price by city</caption><thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">City</th><th scope="col" role="columnheader" class="num">Eligible sales</th><th scope="col" role="columnheader" class="num">Median price</th></tr></thead><tbody role="rowgroup" id="q7-table"></tbody></table>
       </div>
     </section>
     <section class="panel question-panel" id="q8" aria-labelledby="q8-title" tabindex="-1">
@@ -441,9 +489,10 @@
       <p class="intro">Both price limits are inclusive. Sales must also be within $10,000–$5,000,000 and have both listing and contract dates.</p>
       <div class="question-controls" id="q8-controls"><label>Minimum sale price ($)<input id="q8-min" type="number" step="any" value="10000"></label><label>Maximum sale price ($)<input id="q8-max" type="number" step="any" value="5000000"></label></div>
       <p class="answer" id="q8-answer" role="status"></p>
-      <div class="chart campus-chart interactive-chart" id="q8-chart" role="group" aria-label="Median calendar days from listing to contract by city"></div>
-      <div class="table-wrap" tabindex="0" role="region" aria-label="Median calendar days from listing to contract by city">
-        <table><caption>Median calendar days from listing to contract by city</caption><thead><tr><th scope="col">City</th><th scope="col" class="num">Eligible sales</th><th scope="col" class="num">Median days</th></tr></thead><tbody id="q8-table"></tbody></table>
+      <h4 class="chart-title" id="q8-chart-title">Median days on market by city</h4>
+      <div class="chart campus-chart interactive-chart" id="q8-chart" role="group" aria-labelledby="q8-chart-title" aria-description="Median calendar days from listing to contract by city"></div>
+      <div class="table-wrap">
+        <table role="table"><caption>Median calendar days from listing to contract by city</caption><thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">City</th><th scope="col" role="columnheader" class="num">Eligible sales</th><th scope="col" role="columnheader" class="num">Median days</th></tr></thead><tbody role="rowgroup" id="q8-table"></tbody></table>
       </div>
     </section>
     <section class="panel question-panel" id="q9" aria-labelledby="q9-title" tabindex="-1">
@@ -451,7 +500,8 @@
       <p class="intro">Counts include every sale with a valid closing date, regardless of price.</p>
       <div class="question-controls" id="q9-controls"><label>City<select id="q9-city"></select></label><label>Year<select id="q9-year"></select></label></div>
       <p class="answer" id="q9-answer" role="status"></p>
-      <div class="chart campus-chart interactive-chart" id="q9-chart" role="group" aria-label="Sale counts from January through December"></div>
+      <h4 class="chart-title" id="q9-chart-title">Sale count by closing month</h4>
+      <div class="chart campus-chart interactive-chart" id="q9-chart" role="group" aria-labelledby="q9-chart-title" aria-description="Sale counts from January through December"></div>
     </section>
     <section class="panel question-panel" id="q10" aria-labelledby="q10-title" tabindex="-1">
       <h3 id="q10-title"><span class="question-number">Q10.</span> How close to campus are homes within a budget?</h3>
@@ -459,7 +509,8 @@
       <div class="question-controls" id="q10-controls"><label>Campus area<select id="q10-campus"></select></label><label>Maximum budget ($)<input id="q10-budget" type="number" step="any" value="400000"></label><label>Minimum bedrooms<select id="q10-beds"></select></label></div>
       <p class="answer" id="q10-answer" role="status"></p>
       <div id="q10-median"></div>
-      <div class="chart campus-chart interactive-chart" id="q10-chart" role="group" aria-label="Distribution of recorded straight-line distances to campus"></div>
+      <h4 class="chart-title" id="q10-chart-title">Sale count by distance from campus</h4>
+      <div class="chart campus-chart interactive-chart" id="q10-chart" role="group" aria-labelledby="q10-chart-title" aria-description="Distribution of recorded straight-line distances to campus"></div>
     </section>
     <section class="panel" id="home-size" tabindex="-1" aria-labelledby="scatter-title">
       <h2 id="scatter-title">Do bigger homes sell for more?</h2>
@@ -502,11 +553,11 @@
         <thead role="rowgroup">
           <tr role="row">
             <th scope="col" role="columnheader">Listing ID</th>
-            <th scope="col" role="columnheader"><button type="button" class="sales-sort" data-sort="price" data-label="sale price">Sale price <span class="sort-icon" aria-hidden="true">↕</span></button></th>
-            <th scope="col" role="columnheader"><button type="button" class="sales-sort" data-sort="city" data-label="city">City <span class="sort-icon" aria-hidden="true">↕</span></button></th>
-            <th scope="col" role="columnheader"><button type="button" class="sales-sort" data-sort="date" data-label="closing date">Closing date <span class="sort-icon" aria-hidden="true">↕</span></button></th>
-            <th scope="col" role="columnheader"><button type="button" class="sales-sort" data-sort="beds" data-label="bedrooms">Bedrooms <span class="sort-icon" aria-hidden="true">↕</span></button></th>
-            <th scope="col" role="columnheader"><button type="button" class="sales-sort" data-sort="area" data-label="living area">Living area (sq ft) <span class="sort-icon" aria-hidden="true">↕</span></button></th>
+            <th scope="col" role="columnheader"><button type="button" class="sales-sort" data-sort="price" data-label="sale price">Sale price <svg class="sort-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4 6l4-4 4 4M4 10l4 4 4-4"/></svg></button></th>
+            <th scope="col" role="columnheader"><button type="button" class="sales-sort" data-sort="city" data-label="city">City <svg class="sort-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4 6l4-4 4 4M4 10l4 4 4-4"/></svg></button></th>
+            <th scope="col" role="columnheader"><button type="button" class="sales-sort" data-sort="date" data-label="closing date">Closing date <svg class="sort-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4 6l4-4 4 4M4 10l4 4 4-4"/></svg></button></th>
+            <th scope="col" role="columnheader"><button type="button" class="sales-sort" data-sort="beds" data-label="bedrooms">Bedrooms <svg class="sort-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4 6l4-4 4 4M4 10l4 4 4-4"/></svg></button></th>
+            <th scope="col" role="columnheader"><button type="button" class="sales-sort" data-sort="area" data-label="living area">Living area (sq ft) <svg class="sort-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4 6l4-4 4 4M4 10l4 4 4-4"/></svg></button></th>
           </tr>
         </thead>
         <tbody role="rowgroup"></tbody>
@@ -617,8 +668,12 @@
     }
 
     function showRows(id, cities, values, highlight = () => false) {
-      document.querySelector(id).innerHTML = cities.map(city =>
-        `<tr${highlight(city) ? ' class="result-highlight"' : ''}><th scope="row">${city.name}</th>${values(city).map(value => `<td class="num">${value}</td>`).join('')}</tr>`
+      const body = document.querySelector(id);
+      const columns = [...body.closest('table').querySelectorAll('thead th')].slice(1);
+      body.innerHTML = cities.map(city =>
+        `<tr role="row"${highlight(city) ? ' class="result-highlight"' : ''}><th scope="row" role="rowheader">${city.name}</th>${values(city).map((value, index) =>
+          `<td class="num" role="cell"><span class="question-field-label" aria-hidden="true">${columns[index].textContent}</span><span class="question-field-value">${value}</span></td>`
+        ).join('')}</tr>`
       ).join('');
     }
 
@@ -1230,7 +1285,9 @@
         const valid = priceStats(group.validPrices);
         return { ...group, all, valid, gap: (all.mean - all.median) / all.median };
       });
-      document.querySelector('#summary').textContent = `${rows.length.toLocaleString()} completed sales across ${cities.length} cities and towns`;
+      const summary = document.querySelector('#summary');
+      summary.classList.remove('is-loading');
+      summary.textContent = `${rows.length.toLocaleString()} completed sales across ${cities.length} cities and towns`;
       renderMedian(cities);
       renderGaps(cities);
       renderRanks(cities);
@@ -1254,7 +1311,7 @@
       const style = getComputedStyle(canvas);
       const color = name => style.getPropertyValue(name).trim();
       ctx.strokeStyle=color('--chart-grid'); ctx.fillStyle=color('--chart-axis'); ctx.lineWidth=1; ctx.font=`12px ${style.fontFamily}`;
-      const xTicks = width < 420 ? 3 : 5;
+      const xTicks = width < 285 ? 2 : width < 420 ? 3 : 5;
       for(let i=0;i<=5;i++){
         const y=pad.top+plotH-(plotH*i/5), value=maxY*i/5;
         ctx.beginPath();ctx.moveTo(pad.left,y);ctx.lineTo(width-pad.right,y);ctx.stroke();
@@ -1273,7 +1330,17 @@
     window.addEventListener('campustown-themechange', () => {
       if (scatterPoints.length) drawScatter(scatterPoints);
     });
-    render().catch(error=>{document.querySelector('#summary').innerHTML=`<span class="error">Could not load sale data. ${error.message}</span>`;});
+    render().catch(error => {
+      const summary = document.querySelector('#summary');
+      summary.classList.remove('is-loading');
+      summary.classList.add('error');
+      summary.textContent = 'The sales dataset could not load. Refresh the page to try again.';
+      for (const id of ['#explore-message', '#compare-locations [role="status"]', '#sales-page-status']) {
+        const status = document.querySelector(id);
+        if (status.textContent.startsWith('Loading')) status.textContent = 'Sales data is currently unavailable.';
+      }
+      console.error(error);
+    });
   </script>
 </body>
 </html>

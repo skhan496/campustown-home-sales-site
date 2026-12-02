@@ -18,6 +18,14 @@ The **Light** and **Dark** buttons show the active theme. The site follows the s
 
 Both themes use shared colors for charts, result highlights, controls, and the Explore map. The scatter plot redraws when the theme changes. Theme switching leaves the current filters, map view, comparison, sorting, pagination, and URL in place. [Desktop and mobile screenshots](docs/design-round-2)
 
+## Design Improvement Round 3
+
+Question data tables stack into labeled rows on narrow screens so readers can see every value without horizontal scrolling. Chart titles and descriptions identify the data, and compact bar layouts leave more room for labels and values on phones. Navigation links, map zoom controls, and living-area slider handles have larger touch targets.
+
+Sales table headers use SVG icons for ascending, descending, and unsorted states. Sort buttons retain keyboard interaction and the active column exposes its direction through `aria-sort`. A visible loading status explains when the site is reading the dataset and offers recovery guidance if it cannot load.
+
+[Before-and-after screenshots at 390 and 1280 px](docs/design-round-3)
+
 ## Part 2 questions
 
 - **Q1** shows the median sale price and eligible sale count for each city in a horizontal bar chart and table. It includes prices from $10,000 through $5,000,000, inclusive.

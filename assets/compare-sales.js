@@ -137,7 +137,9 @@ function setupSalesTable(sales) {
       if (active) heading.setAttribute('aria-sort', direction);
       else heading.removeAttribute('aria-sort');
       button.setAttribute('aria-label', `Sort by ${button.dataset.label}, ${next}`);
-      button.querySelector('.sort-icon').textContent = active ? (direction === 'ascending' ? '↑' : '↓') : '↕';
+      const icon = button.querySelector('.sort-icon path');
+      const paths = { ascending: 'M8 14V2M3 7l5-5 5 5', descending: 'M8 2v12m-5-5 5 5 5-5' };
+      icon.setAttribute('d', active ? paths[direction] : 'M4 6l4-4 4 4M4 10l4 4 4-4');
     }
     page = 1;
     render();
