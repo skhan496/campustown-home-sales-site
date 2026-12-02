@@ -52,6 +52,12 @@ Use **Copy filtered link** to share the current selections. Explore stores nonde
 
 Both sections use the inclusive $10,000–$5,000,000 price scope. They operate independently of Explore and Q1–Q10, and each qualifying listing is retained even when multiple sales share an address.
 
+## Data and Methods and Insights
+
+The site’s **Data and Methods** section documents the original source, price scope and exceptions, date rules, missing values, geographic grouping, and the listing identifier. It also describes the chart types used for the questions.
+
+**Insights** includes a data-quality example and a project reflection. The Athens, GA table uses the original CSV to show the mean, median, and sale count before and after applying the price rule. The second reflection discusses the Q5 clarification and the roles of the coding agent, Jupyter, pandas, SQL, and browser testing.
+
 ## Original data
 
 The source CSV contains 35,442 completed sales and 34 fields. The same dataset is supplied as Excel, SQLite, DuckDB, and Parquet. The table in SQLite and DuckDB is `home_sales`. Keep all five source files unchanged. Read [the data description sheet](docs/data_description_sheet.md) before extending the analysis. Use `listing_id` as the row key, `university` for campus area, and keep ZIP codes, county FIPS codes, and parcel numbers as text.
