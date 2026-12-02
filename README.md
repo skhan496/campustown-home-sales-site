@@ -6,6 +6,12 @@ This static site compares reported home sale prices across 18 cities and towns a
 
 GitHub Pages publishes the repository root through `.github/workflows/pages.yml`. In repository settings, select **GitHub Actions** as the Pages source. The page uses plain HTML, CSS, and JavaScript and loads `data/college_town_home_sales.csv` in the browser. It has no package installation or build step. The Explore map uses a local copy of Leaflet.
 
+## Design Improvement Round 1
+
+The site uses a locally hosted Source Sans 3 variable font under the SIL Open Font License. The page menu links to the major sections, and the Questions index links directly to Q1–Q10. On wider screens the menu stays visible as visitors scroll. A skip link gives keyboard users direct access to the main content.
+
+Shared spacing, heading sizes, and a warm neutral and teal palette organize the page. Each question’s written result is emphasized, and chart labels and stronger type distinguish leading results and ties. The before-and-after screenshots are in [the design review folder](docs/design-round-1).
+
 ## Part 2 questions
 
 - **Q1** shows the median sale price and eligible sale count for each city in a horizontal bar chart and table. It includes prices from $10,000 through $5,000,000, inclusive.

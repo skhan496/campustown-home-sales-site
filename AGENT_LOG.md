@@ -53,3 +53,9 @@
 - **Asked** for the required methods section and two separate 150–300-word reflections under Insights. The user requested the Athens price comparison and a first-person reflection based on documented project work.
 - **Implemented** the source citation, eligibility rules and exceptions, location and record definitions, and chart descriptions. Added a responsive Athens table and a before-and-after comparison calculated from the original CSV, plus a reflection on the Q5 clarification and the roles of the coding agent, pandas, SQL, and browser testing.
 - **Verified** the original SQLite counts and prices, including a 7.27% decrease in the Athens mean after nine records are excluded and an unchanged $370,000 median. Counted 202 and 220 words in the respective reflection paragraphs. Chromium checks at 320px, 390px, and 1280px confirmed the table fits and the existing site features still render. All five original data files are unchanged.
+
+## 2026-12-01: Design Improvement Round 1
+
+- **Asked** for a coordinated visual design with an open-source font, clearer navigation and headings, prominent written answers, and emphasis for leading and tied results.
+- **Implemented** locally hosted Source Sans 3 with its license, a skip link, a compact section menu with desktop sticky behavior, and direct Q1–Q10 links. Standardized heading sizes, panel spacing, and colors. Result styling uses descriptive labels and weight alongside the accent color.
+- **Verified** the font loads under the repository subpath, the menu clears anchor headings, and keyboard focus and tied result highlights work in Chromium at 320px, 390px, 768px, and 1280px. Rechecked the original calculations and interactive features against the existing SQLite-backed tests. Captured before-and-after screenshots at 390px and 1280px. All five original data files are unchanged.
