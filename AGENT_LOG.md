@@ -59,3 +59,9 @@
 - **Asked** for a coordinated visual design with an open-source font, clearer navigation and headings, prominent written answers, and emphasis for leading and tied results.
 - **Implemented** locally hosted Source Sans 3 with its license, a skip link, a compact section menu with desktop sticky behavior, and direct Q1–Q10 links. Standardized heading sizes, panel spacing, and colors. Result styling uses descriptive labels and weight alongside the accent color.
 - **Verified** the font loads under the repository subpath, the menu clears anchor headings, and keyboard focus and tied result highlights work in Chromium at 320px, 390px, 768px, and 1280px. Rechecked the original calculations and interactive features against the existing SQLite-backed tests. Captured before-and-after screenshots at 390px and 1280px. All five original data files are unchanged.
+
+## 2026-12-01: Design Improvement Round 2
+
+- **Asked** for complete light and dark themes, a visible active mode, accessible chart and control styling, and matched desktop and mobile screenshots.
+- **Implemented** a theme selector that follows the system preference until a visitor chooses a mode. The site saves that choice when local storage is available and keeps it for the current page when storage is blocked. Shared colors cover navigation, charts, tables, controls, the Leaflet map, and text sections. The canvas chart redraws on theme changes.
+- **Verified** both modes in Chromium at 320px, 390px, 768px, and 1280px. Checked contrast, focus, chart labels, map attribution and controls, and the absence of horizontal overflow or console errors. Keyboard, mouse, and touch checks covered switching and refresh persistence, with separate tests for system preference changes and blocked storage. Rechecked Q1–Q10 and the interactive features against the original SQLite data. Captured matching screenshots at 390px and 1280px. All five data files are unchanged.

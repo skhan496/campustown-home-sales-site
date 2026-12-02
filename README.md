@@ -12,6 +12,12 @@ The site uses a locally hosted Source Sans 3 variable font under the SIL Open Fo
 
 Shared spacing, heading sizes, and a warm neutral and teal palette organize the page. Each question’s written result is emphasized, and chart labels and stronger type distinguish leading results and ties. The before-and-after screenshots are in [the design review folder](docs/design-round-1).
 
+## Design Improvement Round 2
+
+The **Light** and **Dark** buttons show the active theme. The site follows the system color scheme until a visitor chooses a theme, then saves the choice locally for future visits. If browser storage is blocked, the buttons still work for the current page.
+
+Both themes use shared colors for charts, result highlights, controls, and the Explore map. The scatter plot redraws when the theme changes. Theme switching leaves the current filters, map view, comparison, sorting, pagination, and URL in place. [Desktop and mobile screenshots](docs/design-round-2)
+
 ## Part 2 questions
 
 - **Q1** shows the median sale price and eligible sale count for each city in a horizontal bar chart and table. It includes prices from $10,000 through $5,000,000, inclusive.
