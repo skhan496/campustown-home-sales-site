@@ -68,7 +68,7 @@
     .campus-chart .value { min-width:7.5em; }
     .diverging { display:grid; grid-template-columns:1fr 1fr; gap:2px; background:none; border-radius:0; }
     .diverging > div { display:flex; background:var(--track); }
-    .diverging > :first-child { justify-content:flex-end; }
+    .diverging > div:first-of-type { justify-content:flex-end; }
     .diverging .bar { border-radius:2px; }
     .diverging .decrease { background:var(--warning); }
     .chart-key { display:flex; flex-wrap:wrap; gap:.5rem 1rem; color:var(--muted); font-size:.88rem; }
@@ -275,6 +275,21 @@
     .explore-map-frame .leaflet-bar a.leaflet-disabled { background:var(--control-disabled); color:var(--muted); }
     .explore-map-frame .leaflet-bar a:focus-visible { outline:3px solid var(--focus); outline-offset:0; }
     .project-notes a { color:var(--accent-strong); }
+    .chart-scale { margin:0; color:var(--muted); font-size:.88rem; }
+    .compare-charts .chart-scale { margin-bottom:.5rem; }
+    .question-panel .result-highlight .bar.median { background:var(--bar-quiet); }
+    #q4-chart .diverging { position:relative; overflow:visible; }
+    #q4-chart .diverging::after { content:""; position:absolute; inset-block:0; left:50%; border-inline-start:1px solid var(--chart-axis); }
+    #q4-chart .zero-label { position:absolute; bottom:100%; left:50%; transform:translateX(-50%); color:var(--muted); font-size:.75rem; white-space:nowrap; }
+    #q4-chart .bar-row:first-of-type { padding-top:.9rem; }
+    #q3-chart { position:relative; }
+    .slope-hit { stroke:transparent; stroke-width:14; vector-effect:non-scaling-stroke; fill:none; pointer-events:stroke; }
+    .slope-series:is(:hover,:focus-visible) line { stroke:var(--accent); stroke-width:4; }
+    .slope-tooltip { position:absolute; z-index:2; pointer-events:none; inset-inline-start:50%; transform:translateX(-50%);
+      width:max-content; max-width:100%; padding:.35rem .65rem; border:1px solid var(--focus); border-radius:var(--control-radius);
+      background:var(--surface); color:var(--ink); font-size:.9rem; font-weight:650; overflow-wrap:anywhere; }
+    #q10-median:empty { display:none; }
+    #q10-median .median-label { margin:0 0 .35rem; }
     .chart-title { margin:1.2rem 0 .45rem; font-size:1.05rem; line-height:1.25; font-weight:750; }
     .chart-title + .chart { margin-top:.65rem; }
     .chart-title + .chart-key { margin-bottom:.65rem; }
@@ -310,6 +325,8 @@
       .question-panel .bar-row.result-highlight { padding:.28rem .4rem .38rem .5rem; }
       .question-panel .track, #explore-chart .track { height:10px; }
       .question-panel .price-pair .track { height:7px; }
+      #q4-chart .bar-row:first-of-type { padding-top:.28rem; }
+      #q4-chart .bar-row:first-of-type .diverging { margin-top:.8rem; }
       .question-panel .chart { gap:.8rem; }
       .explore-map-tools button { flex:1 1 auto; }
       .explore-range-track { inset-inline:18px; }
@@ -438,7 +455,7 @@
       <p class="intro">Rank 1 is the highest mean. The chart connects each city's rank using all sales to its rank using prices from $10,000 through $5,000,000, inclusive. Cities with equal means share a rank.</p>
       <p class="answer" id="q3-answer"></p>
       <h4 class="chart-title" id="q3-chart-title">City rank before and after price limits</h4>
-      <div id="q3-chart" role="img" aria-labelledby="q3-chart-title" aria-description="Slope chart of city ranks using all sales and valid-price sales. Changed ranks are highlighted. Exact values follow in the table."></div>
+      <div id="q3-chart" role="group" aria-labelledby="q3-chart-title" aria-description="Slope chart of city ranks using all sales and valid-price sales. Changed ranks are highlighted. Exact values follow in the table."></div>
       <div class="table-wrap">
         <table role="table"><caption>Mean sale price and rank under each price rule</caption><thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">City</th><th scope="col" role="columnheader" class="num">All-sales mean</th><th scope="col" role="columnheader" class="num">All-sales rank</th><th scope="col" role="columnheader" class="num">Valid-price mean</th><th scope="col" role="columnheader" class="num">Valid-price rank</th><th scope="col" role="columnheader">Change</th></tr></thead><tbody role="rowgroup" id="q3-table"></tbody></table>
       </div>
@@ -508,8 +525,8 @@
       <p class="intro">Choose a campus, maximum price, and minimum bedroom count. Eligible sale prices are $10,000–$5,000,000, inclusive. Chart bars count recorded distances in equal-width intervals.</p>
       <div class="question-controls" id="q10-controls"><label>Campus area<select id="q10-campus"></select></label><label>Maximum budget ($)<input id="q10-budget" type="number" step="any" value="400000"></label><label>Minimum bedrooms<select id="q10-beds"></select></label></div>
       <p class="answer" id="q10-answer" role="status"></p>
-      <div id="q10-median"></div>
       <h4 class="chart-title" id="q10-chart-title">Sale count by distance from campus</h4>
+      <div id="q10-median"></div>
       <div class="chart campus-chart interactive-chart" id="q10-chart" role="group" aria-labelledby="q10-chart-title" aria-description="Distribution of recorded straight-line distances to campus"></div>
     </section>
     <section class="panel" id="home-size" tabindex="-1" aria-labelledby="scatter-title">
@@ -616,7 +633,7 @@
         <h3>Part 2 · Coding agent, pandas, and SQL</h3>
         <p>I used the coding agent to turn the assignment questions into a website with charts, filters, and a sortable sales table. It helped connect tasks that a notebook would usually handle separately. For example, the Explore map and the location dropdown use the same filter state, so either control updates the sale count, median, and chart. The agent also tested that saved links restored those selections in a fresh browser session.</p>
         <p>I still had to check how the assignment rules were interpreted. For Q5, I clarified that a sale needed both a listing date and a contract date and still had to meet the assignment’s price limits. Same-day contracts counted as zero days. That clarification mattered because the median depends on which sales are eligible and how their time on market is measured.</p>
-        <p>SQLite provided an independent check on the website’s numerical answers. Browser testing checked a different part of the work, including whether the filters, charts, and table behaved as intended on phones and desktop screens. In Jupyter, pandas is well suited to inspecting intermediate results and trying out calculations. SQL makes inclusion rules explicit and repeatable. The coding agent is more useful when the task is to build and test the interactive site, and the notebook and database remain useful for checking the analysis that the site presents.</p>
+        <p>SQLite provided an independent check on the website’s numerical answers. Browser testing checked a different part of the work, including whether the filters, charts, and table behaved as intended on phones and desktop screens. In Jupyter, pandas is well suited to inspecting intermediate results and trying out calculations. SQL makes inclusion rules explicit and repeatable. The coding agent is more useful when the task is to build and test the interactive site, and the notebook and database remain useful for checking the analysis that the site presents. Overall, I prefer using a coding agent for building interactive websites because it makes development faster, while I prefer pandas and SQL for independently checking calculations and understanding the data.</p>
       </div>
     </section>
   </main>
@@ -683,6 +700,10 @@
       return `<div class="bar-row${label ? ' result-highlight' : ''}">${heading}${track}<span class="value">${value}</span></div>`;
     }
 
+    function chartScale(axis, lower, upper) {
+      return `<p class="chart-scale">${axis} · ${lower} to ${upper}</p>`;
+    }
+
     function bar(value, max, series = '') {
       return `<div class="track"><div class="bar ${series}" style="width:${value / max * 100}%"></div></div>`;
     }
@@ -694,7 +715,7 @@
       document.querySelector('#q1-answer').textContent = leaders.map(city =>
         `${city.name} has a median of ${dollars(highest)}, the highest among the ${cities.length} cities.`
       ).join(' ');
-      document.querySelector('#q1-chart').innerHTML = ordered.map(city =>
+      document.querySelector('#q1-chart').innerHTML = chartScale('Median sale price', '$0', dollars(highest)) + ordered.map(city =>
         chartResult(city.name, leaders.includes(city) ? 'Highest median' : '', bar(city.valid.median, highest), dollars(city.valid.median))
       ).join('');
       showRows('#q1-table', ordered, city => [city.valid.count.toLocaleString(), dollars(city.valid.median)], city => leaders.includes(city));
@@ -719,9 +740,9 @@
         return `Reported sales above ${dollars(maxPrice)} pull up the mean in ${city.name}. There are ${high.length} such sales, with the largest at ${dollars(high.at(-1))}.`;
       }).join(' ');
       const max = Math.max(...cities.flatMap(city => [city.all.mean, city.all.median]));
-      document.querySelector('#q2-chart').innerHTML = ordered.map(city => {
+      document.querySelector('#q2-chart').innerHTML = chartScale('Reported sale price', '$0', money.format(max)) + ordered.map(city => {
         const { name, all } = city;
-        const track = `<div class="price-pair">${bar(all.mean, max, 'mean')}${bar(all.median, max)}</div>`;
+        const track = `<div class="price-pair">${bar(all.mean, max, 'mean')}${bar(all.median, max, 'median')}</div>`;
         const values = `<span class="price-pair"><span>${money.format(all.mean)}</span><span>${dollars(all.median)}</span></span>`;
         return chartResult(name, leaders.includes(city) ? 'Largest gap' : '', track, values);
       }).join('');
@@ -746,16 +767,42 @@
         const labels = ranked.map(city => `<strong class="${movement(city) ? 'changed' : ''}">${city.name}</strong>`).join(' / ');
         return `<span class="slope-label"><b>${ranked.length ? index + 1 : ''}</b><span>${labels}</span></span>`;
       }).join('');
-      const lines = [...all].sort((a, b) => Math.abs(movement(a)) - Math.abs(movement(b))).map(city =>
-        `<line class="${movement(city) ? 'changed' : ''}" x1="0" y1="${city.all.rank - .5}" x2="100" y2="${city.valid.rank - .5}"><title>${city.name}, rank ${city.all.rank} to ${city.valid.rank}</title></line>`
-      ).join('');
-      document.querySelector('#q3-chart').innerHTML = `
+      const lines = [...all].sort((a, b) => Math.abs(movement(a)) - Math.abs(movement(b))).map(city => {
+        const start = city.all.rank - .5;
+        const end = city.valid.rank - .5;
+        const label = `${city.name}, rank ${city.all.rank} to ${city.valid.rank}`;
+        return `<g class="slope-series" role="img" tabindex="0" aria-label="${label}">
+          <line class="${movement(city) ? 'changed' : ''}" x1="0" y1="${start}" x2="100" y2="${end}"/>
+          <path class="slope-hit" d="M0 ${start} L100 ${end}"/>
+        </g>`;
+      }).join('');
+      const chart = document.querySelector('#q3-chart');
+      chart.innerHTML = `
+        ${chartScale('City rank', '1 (highest mean)', cities.length)}
         <div class="slope-head"><span>All sales</span><span>Valid-price sales</span></div>
         <div class="slope-body">
           <div class="slope-side">${side(all, 'all')}</div>
-          <svg class="slope-lines" viewBox="0 0 100 ${cities.length}" preserveAspectRatio="none" aria-hidden="true">${lines}</svg>
+          <svg class="slope-lines" viewBox="0 0 100 ${cities.length}" preserveAspectRatio="none" role="group" aria-label="City rank connections">${lines}</svg>
           <div class="slope-side">${side(valid, 'valid')}</div>
-        </div>`;
+        </div>
+        <div class="slope-tooltip" aria-hidden="true" hidden></div>`;
+      const tooltip = chart.querySelector('.slope-tooltip');
+      for (const series of chart.querySelectorAll('.slope-series')) {
+        const show = () => {
+          const line = series.getBoundingClientRect();
+          tooltip.textContent = series.getAttribute('aria-label');
+          tooltip.hidden = false;
+          const y = line.top - chart.getBoundingClientRect().top + line.height / 2;
+          tooltip.style.top = `${Math.min(y, chart.clientHeight - tooltip.offsetHeight)}px`;
+        };
+        const hide = () => { tooltip.hidden = true; };
+        series.addEventListener('pointerenter', show);
+        series.addEventListener('pointerleave', () => { if (document.activeElement !== series) hide(); });
+        series.addEventListener('focus', show);
+        series.addEventListener('blur', hide);
+        series.addEventListener('click', show);
+        series.addEventListener('keydown', event => { if (event.key === 'Escape') hide(); });
+      }
       showRows('#q3-table', all, city => [
         money.format(city.all.mean), city.all.rank, money.format(city.valid.mean), city.valid.rank, change(city)
       ], city => movement(city) !== 0);
@@ -768,13 +815,15 @@
       return Number(difference > 0n) - Number(difference < 0n);
     }
 
-    function campusChart(id, ordered, value, label, { diverging = false, highlight = () => '' } = {}) {
-      const max = Math.max(...ordered.map(campus => Math.abs(value(campus)))) || 1;
-      document.querySelector(id).innerHTML = ordered.map(campus => {
+    function campusChart(id, ordered, value, label, axis, { diverging = false, highlight = () => '' } = {}) {
+      const maximum = Math.max(...ordered.map(campus => Math.abs(value(campus))));
+      const max = maximum || 1;
+      const scale = chartScale(axis, label(diverging ? -maximum : 0), label(maximum));
+      document.querySelector(id).innerHTML = scale + ordered.map((campus, index) => {
         const number = value(campus);
         const width = Math.abs(number) / max * 100;
         const track = diverging
-          ? `<div class="track diverging"><div><div class="bar decrease" style="width:${number < 0 ? width : 0}%"></div></div><div><div class="bar" style="width:${number > 0 ? width : 0}%"></div></div></div>`
+          ? `<div class="track diverging">${index === 0 ? '<span class="zero-label">0%</span>' : ''}<div><div class="bar decrease" style="width:${number < 0 ? width : 0}%"></div></div><div><div class="bar" style="width:${number > 0 ? width : 0}%"></div></div></div>`
           : bar(number, max);
         return chartResult(campus.name, highlight(campus), track, label(number));
       }).join('');
@@ -800,7 +849,7 @@
       document.querySelector('#q4-answer').textContent =
         `${largest.length ? `The largest increase was at ${changeLabels(largest)}.` : 'No campus area increased.'} ${declines.length ? `Median prices declined at ${changeLabels(declines)}.` : 'No campus area decreased.'}`;
       const changeHighlight = campus => largest.includes(campus) ? 'Largest increase' : declines.includes(campus) ? 'Decline' : '';
-      campusChart('#q4-chart', changes, ratio, signedPercent, { diverging: true, highlight: changeHighlight });
+      campusChart('#q4-chart', changes, ratio, signedPercent, 'Median price change', { diverging: true, highlight: changeHighlight });
       showRows('#q4-table', changes, campus => [dollars(campus.prior), dollars(campus.current), signedPercent(ratio(campus))], changeHighlight);
 
       const times = campuses.map(campus => ({
@@ -813,7 +862,7 @@
       document.querySelector('#q5-answer').textContent =
         `The fastest median was ${dayLabel(fastest)} at ${namesAt(times, campus => campus.median === fastest)}. The slowest was ${dayLabel(slowest)} at ${namesAt(times, campus => campus.median === slowest)}.`;
       const timeHighlight = campus => campus.median === fastest ? 'Fastest' : campus.median === slowest ? 'Slowest' : '';
-      campusChart('#q5-chart', times, campus => campus.median, dayLabel, { highlight: timeHighlight });
+      campusChart('#q5-chart', times, campus => campus.median, dayLabel, 'Median time on market', { highlight: timeHighlight });
       showRows('#q5-table', times, campus => [campus.count.toLocaleString(), campus.median], timeHighlight);
 
       // Both parts of each ratio are in cents, for exact comparison before formatting.
@@ -826,7 +875,7 @@
         `The highest tax burden was ${percent(ratio(highest))} at ${namesAt(taxes, campus => compareRatiosDescending(campus, highest) === 0)}. The lowest was ${percent(ratio(lowest))} at ${namesAt(taxes, campus => compareRatiosDescending(campus, lowest) === 0)}.`;
       const taxHighlight = campus => compareRatiosDescending(campus, highest) === 0 ? 'Highest'
         : compareRatiosDescending(campus, lowest) === 0 ? 'Lowest' : '';
-      campusChart('#q6-chart', taxes, ratio, percent, { highlight: taxHighlight });
+      campusChart('#q6-chart', taxes, ratio, percent, 'Annual tax as a share of sale price', { highlight: taxHighlight });
       showRows('#q6-table', taxes, campus => [
         campus.count.toLocaleString(), money.format(campus.numerator / 100),
         money.format(campus.denominator / 100), percent(ratio(campus))
@@ -895,7 +944,7 @@
           message.textContent = 'No city medians to plot for the entered price range.';
           chart.replaceChildren(message);
         } else {
-          campusChart(`#q${question}-chart`, ordered, result => result.median ?? 0, format, { highlight });
+          campusChart(`#q${question}-chart`, ordered, result => result.median ?? 0, format, question === 7 ? 'Median sale price' : 'Median time on market', { highlight });
           // A city with no qualifying records has no median, including on the chart.
           chart.querySelectorAll('.value').forEach((label, index) => {
             if (!ordered[index].count) label.textContent = '—';
@@ -937,7 +986,7 @@
           ? `${names.format(leaders)} recorded the most sales in ${city} in ${year}, with ${peak.toLocaleString()} ${peak === 1 ? 'sale' : 'sales'}${leaders.length > 1 ? ' each' : ''}.`
           : `No sales were recorded in ${city} in ${year}. All 12 months have zero sales.`);
         campusChart('#q9-chart', months.map((name, index) => ({ name, count: counts[index] })),
-          month => month.count, count => count.toLocaleString(), { highlight: month => peak && month.count === peak ? 'Peak month' : '' });
+          month => month.count, count => count.toLocaleString(), 'Monthly sale count', { highlight: month => peak && month.count === peak ? 'Peak month' : '' });
       }
 
       function renderQ10() {
@@ -975,12 +1024,13 @@
         const bins = Array(Math.floor(maximum / binWidth) + 1).fill(0);
         for (const miles of recorded) bins[Math.floor(miles / binWidth)]++;
         const scaleEnd = bins.length * binWidth;
-        marker.innerHTML = `<p class="notes">Median distance on a 0–${distance.format(scaleEnd)} mile scale</p>
+        marker.innerHTML = `<p class="median-label"><strong>Median distance: ${distance.format(median)} ${median === 1 ? 'mile' : 'miles'}</strong></p>
+          <p class="chart-scale">Distance from campus · 0 to ${distance.format(scaleEnd)} miles</p>
           <div class="track distance-track" aria-hidden="true"><span style="left:${median / scaleEnd * 100}%"></span></div>`;
         campusChart('#q10-chart', bins.map((count, index) => ({
           name: `${distance.format(index * binWidth)} to under ${distance.format((index + 1) * binWidth)} mi`, count
         })),
-          bin => bin.count, count => count.toLocaleString());
+          bin => bin.count, count => count.toLocaleString(), 'Recorded sales per distance interval');
       }
 
       for (const [question, update] of [[7, renderQ7], [8, renderQ8], [9, renderQ9], [10, renderQ10]]) {
@@ -1085,7 +1135,7 @@
         for (const sale of matched) counts.set(sale.name, (counts.get(sale.name) ?? 0) + 1);
         const cities = [...counts].map(([name, count]) => ({ name, count }))
           .sort((a, b) => b.count - a.count || byName(a.name, b.name));
-        campusChart('#explore-chart', cities, city => city.count, count => count.toLocaleString());
+        campusChart('#explore-chart', cities, city => city.count, count => count.toLocaleString(), 'Qualifying sale count');
       }
 
       const urlKeys = {

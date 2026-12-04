@@ -4,6 +4,10 @@ This static site compares reported home sale prices across 18 cities and towns a
 
 ## View the site
 
+[Open the published College-Town Home Sales website](https://skhan496.github.io/campustown-home-sales-site/)
+
+This website was built using ChatGPT Codex Cloud under my direction.
+
 GitHub Pages publishes the repository root through `.github/workflows/pages.yml`. In repository settings, select **GitHub Actions** as the Pages source. The page uses plain HTML, CSS, and JavaScript and loads `data/college_town_home_sales.csv` in the browser. It has no package installation or build step. The Explore map uses a local copy of Leaflet.
 
 ## Design Improvement Round 1
@@ -25,6 +29,10 @@ Question data tables stack into labeled rows on narrow screens so readers can se
 Sales table headers use SVG icons for ascending, descending, and unsorted states. Sort buttons retain keyboard interaction and the active column exposes its direction through `aria-sort`. A visible loading status explains when the site is reading the dataset and offers recovery guidance if it cannot load.
 
 [Before-and-after screenshots at 390 and 1280 px](docs/design-round-3)
+
+## Design Improvement Round 4: Final Rubric Compliance
+
+Bar charts identify their measures and scale endpoints. Q4 labels zero, Q2 uses the same series colors in its legend and bars, and Q3 provides themed rank tooltips on hover and keyboard focus. Q10 displays the median distance alongside its scale and updates it with the selected filters. Insights Part 2 states my preference for using the coding agent for development and pandas and SQL for independent verification.
 
 ## Part 2 questions
 

@@ -72,3 +72,10 @@
 - **Improved** narrow-screen chart labels and bar spacing, added visible titles and accessible descriptions to the question charts, and stacked question table rows with their field labels while retaining table semantics. Enlarged navigation links, map zoom controls, and living-area slider handles on phones.
 - **Updated** the five sortable sales headers with SVG icons for ascending, descending, and unsorted states. Kept native buttons, keyboard activation, accessible sort labels, and active-column `aria-sort`. Added visible loading and dataset failure messages.
 - **Verified** both themes in Chromium at 320, 390, 768, and 1280 px. Checked horizontal overflow, chart values, focus, navigation, console output, and loading and empty states. Rechecked Q1–Q10, Explore, location comparison, and all ten sales sort orders against SQLite. Also checked map selection, shareable URL history, theme persistence, and the original Insights. The five dataset files are unchanged. Captured matched screenshots at 390 and 1280 px.
+
+## 2026-12-04: Design Improvement Round 4: Final Rubric Compliance
+
+- **Asked** to address the final rubric audit before submission. The user approved the README credit and supplied the exact Insights Part 2 preference sentence.
+- **Updated** the README with the published site link and ChatGPT Codex Cloud attribution. Added the approved preference sentence to Insights Part 2.
+- **Refined** the chart scales, labeled Q4's zero reference, kept Q2's legend and series colors consistent, and added a themed hover and keyboard tooltip for the Q3 rank chart. Displayed Q10's median distance beside its chart marker and scale.
+- **Verified** the updated charts and Q1–Q10 against the original SQLite data in both themes at 320, 390, 768, and 1280 px. Checked the Q3 tooltip with a mouse and keyboard, confirmed Q10 displays a 3.75-mile median when applicable, and counted 250 words in the rendered Part 2 reflection. The layout checks found no clipping or horizontal scrolling at those widths. All five source dataset files are unchanged.

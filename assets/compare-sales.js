@@ -76,8 +76,12 @@ function setupLocationComparison(locations) {
     });
 
     for (const [field, format] of [['median', dollars], ['count', value => counts.format(value)]]) {
-      const max = Math.max(...pair.map(location => location[field] ?? 0)) || 1;
-      charts.querySelector(`[data-metric="${field}"]`).replaceChildren(...pair.map((location, index) => {
+      const maximum = Math.max(...pair.map(location => location[field] ?? 0));
+      const max = maximum || 1;
+      const chart = charts.querySelector(`[data-metric="${field}"]`);
+      const axis = field === 'median' ? 'Median sale price' : 'Qualifying sale count';
+      chart.innerHTML = chartScale(axis, format(0), format(maximum));
+      chart.append(...pair.map((location, index) => {
         const row = document.createElement('div');
         row.className = `compare-bar compare-color-${index + 1}`;
         const label = document.createElement('span');
